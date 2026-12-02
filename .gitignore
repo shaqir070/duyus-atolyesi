@@ -1,0 +1,27 @@
+# bağımlılıklar
+node_modules/
+
+# build çıktısı
+dist/
+
+# yerel ayarlar / sırlar
+.env
+.env.*
+*.key
+*.pem
+.evren/
+
+# işletim sistemi / editör
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# loglar
+*.log
+npm-debug.log*
+
+# yedekler
+*.bak
+*.bak-*
