@@ -3374,6 +3374,10 @@ textarea:focus, select:focus {
         <span class="c-mut">Giriş</span>
         <span id="micLevel" class="mic-level">—</span>
       </div>
+      <div class="set-row" style="margin:10px 0 6px">
+        <span>Mikrofon kazancı</span>
+        <span class="set-val"><input type="range" id="micBoost" min="100" max="800" step="50" value="100"><b id="micBoostV">1×</b></span>
+      </div>
       <div class="priv" id="micPriv">Sesin kaydedilmez ve sunucuya gönderilmez; yalnızca tarayıcı içinde anlık işlenir.</div>
     </div>
 
@@ -3394,6 +3398,10 @@ textarea:focus, select:focus {
       <div class="set-row">
         <span>Piyano Sesi (%)</span>
         <span class="set-val"><input type="range" id="vol" min="20" max="100" value="80"><b id="volV">80</b></span>
+      </div>
+      <div class="set-row">
+        <span>Nota süresi <small class="c-mut" id="noteDurHint"></small></span>
+        <span class="set-val"><input type="range" id="noteDur" min="10" max="80" step="5" value="25"><b id="noteDurV">2.5 sn</b></span>
       </div>
       <div class="set-row">
         <span>Otomatik geçiş</span>
@@ -3995,7 +4003,27 @@ textarea:focus, select:focus {
   var BPM = 72;
   var VOL = 0.8;
   var MAXP = 2;
+  // Çalınan notanın uzunluğu (saniye). Uzun = daha rahat duyulur ama sorular yavaşlar.
+  var NOTE_DUR = 2.5;
+  var NOTE_DUR_KEY = 'duyus_note_dur_v1';
   var ACCEPT_CENTS = 50; // ±50 cent = toplam 100 cent kabul bandı
+
+  /**
+   * Kayıtlı nota süresini yükle ve arayüze yansıt.
+   */
+  function loadNoteDur() {
+    try {
+      var saved = parseFloat(localStorage.getItem(NOTE_DUR_KEY));
+      if (isFinite(saved) && saved >= 1 && saved <= 8) NOTE_DUR = saved;
+    } catch (e) {}
+
+    var slider = E('noteDur');
+    var label = E('noteDurV');
+    var hint = E('noteDurHint');
+    if (slider) slider.value = String(Math.round(NOTE_DUR * 10));
+    if (label) label.textContent = NOTE_DUR.toFixed(1) + ' sn';
+    if (hint) hint.textContent = NOTE_DUR >= 6 ? '(uzun)' : NOTE_DUR <= 1.2 ? '(kısa)' : '';
+  }
 
   var toastTimer = null;
   /**
@@ -4245,53 +4273,86 @@ textarea:focus, select:focus {
      iPhone/Safari mikrofonu uzaktayken çok zayıf sinyal verir.
      Ham sinyali sabit bir hedefe normalize ediyoruz; böylece eşik ve
      algılama cihazdan bağımsız çalışır. Sinyal zaten güçlüyse kazanç 1'de kalır. */
-  var AGC_TARGET = 0.12;   // normalize edilmiş tepe RMS
-  var AGC_MAX = 24;        // en fazla 24× (≈ +27 dB)
-  var agc = { peak: 0, gain: 1, rawPeak: 0, rawRms: 0 };
+  var AGC_TARGET = 0.16;    // normalize edilmiş tepe
+  var AGC_MAX = 400;        // en fazla 400× (≈ +52 dB) — iPhone uzak mesafe için
+  var MIC_BOOST = 1;        // kullanıcı kaydırıcısı (1..8)
+  var agc = { peak: 0, gain: 1, rawPeak: 0, rawRms: 0, outPeak: 0 };
   var micOpenedAt = 0;
   var lowLevelWarned = false;
+  var micFallbackTried = false;
 
   function agcReset() {
     agc.peak = 0;
     agc.gain = 1;
     agc.rawPeak = 0;
     agc.rawRms = 0;
+    agc.outPeak = 0;
     lowLevelWarned = false;
     micOpenedAt = performance.now();
   }
 
   /**
-   * Tamponu yerinde ölçekler, uygulanan kazancı döndürür.
-   * Sıfır gecikmeli tepe takibi + yavaş sönüm.
+   * Tamponu yerinde ölçekler, uygulanan toplam kazancı döndürür.
+   * Yumuşak sınırlayıcı: aşırı kazançta kırpma yerine yumuşatır.
    */
   function applyGain(buf) {
-    var n = buf.length;
-    var peak = 0;
-    var energy = 0;
-    for (var i = 0; i < n; i++) {
-      var v = buf[i];
-      var a = v < 0 ? -v : v;
+    const n = buf.length;
+    let peak = 0;
+    let energy = 0;
+    for (let i = 0; i < n; i++) {
+      const v = buf[i];
+      const a = v < 0 ? -v : v;
       if (a > peak) peak = a;
       energy += v * v;
     }
-    var rms = Math.sqrt(energy / n);
+    const rms = Math.sqrt(energy / n);
     agc.rawRms = rms;
 
-    // Tepe: hemen yüksel, yavaşça düş (konuşma aralarında kazanç patlamasın)
+    // Tepe: hemen yüksel, yavaşça düş
     if (peak > agc.peak) agc.peak = peak;
-    else agc.peak = Math.max(peak, agc.peak * 0.985);
+    else agc.peak = Math.max(peak, agc.peak * 0.99);
     if (agc.peak > agc.rawPeak) agc.rawPeak = agc.peak;
 
-    var desired = agc.peak > 1e-5 ? AGC_TARGET / agc.peak : AGC_MAX;
-    desired = Math.max(1, Math.min(AGC_MAX, desired));
+    const desired = agc.peak > 1e-6 ? AGC_TARGET / agc.peak : AGC_MAX;
+    const clamped = Math.max(1, Math.min(AGC_MAX, desired));
 
-    // Kazanç değişimini yumuşat (ani zıplama tınıyı bozar)
-    agc.gain += (desired - agc.gain) * 0.25;
+    // Yumuşak takip: hızlı yüksel, daha yavaş düş (pompalama olmasın)
+    if (clamped > agc.gain) agc.gain += (clamped - agc.gain) * 0.35;
+    else agc.gain += (clamped - agc.gain) * 0.08;
 
-    if (agc.gain > 1.01) {
-      for (var k = 0; k < n; k++) buf[k] *= agc.gain;
+    const totalGain = agc.gain * MIC_BOOST;
+    let outPeak = 0;
+
+    if (totalGain > 1.001) {
+      // Yumuşak sınırlayıcı: 0.9 üstünü hiperbolik olarak bastır
+      const knee = 0.9;
+      for (let k = 0; k < n; k++) {
+        let v = buf[k] * totalGain;
+        const a = v < 0 ? -v : v;
+        if (a > knee) {
+          const over = a - knee;
+          const shaped = knee + over / (1 + over * 6);
+          v = (v < 0 ? -1 : 1) * shaped;
+        }
+        buf[k] = v;
+        const aa = v < 0 ? -v : v;
+        if (aa > outPeak) outPeak = aa;
+      }
+    } else {
+      for (let k = 0; k < n; k++) {
+        const aa = buf[k] < 0 ? -buf[k] : buf[k];
+        if (aa > outPeak) outPeak = aa;
+      }
     }
-    return agc.gain;
+
+    agc.outPeak = outPeak;
+    return totalGain;
+  }
+
+  /** Etkin (kazanç sonrası) seviye, dB */
+  function effectiveDb() {
+    if (!agc.outPeak || agc.outPeak <= 0) return -Infinity;
+    return 20 * Math.log10(agc.outPeak);
   }
 
   function rawDb() {
@@ -4303,10 +4364,11 @@ textarea:focus, select:focus {
     return window.EverlPitch || null;
   }
 
-  /** Etkin sessizlik eşiği: ham ortam tabanı × kazanç (kazançla birlikte ölçeklenir) */
+  /** Etkin sessizlik eşiği: ham ortam tabanı × toplam kazanç */
   function effectiveGate() {
-    var g = Math.max(0.0015, NOISE_FLOOR_RAW * agc.gain * 3);
-    return Math.min(0.08, g);
+    var total = agc.gain * MIC_BOOST;
+    var g = Math.max(0.0015, NOISE_FLOOR_RAW * total * 3);
+    return Math.min(0.09, g);
   }
 
   function detectPitch(buf, sr) {
@@ -4400,7 +4462,28 @@ textarea:focus, select:focus {
     requestAnimationFrame(sample);
   }
 
+  /** Mikrofon akışını bağla (ortak kurulum) */
+  function attachMicStream(stream, mode) {
+    var c = ac();
+    var src = c.createMediaStreamSource(stream);
+    ANL = c.createAnalyser();
+    // 4096 örnek ≈ 93 ms @44.1kHz: düşük perdeler (≥65 Hz) için yeterli periyot
+    ANL.fftSize = 4096;
+    ANL.smoothingTimeConstant = 0;
+    BUF = new Float32Array(ANL.fftSize);
+    src.connect(ANL);
+    MIC = { stream: stream, src: src, mode: mode || 'raw' };
+    pitchTracker = newPitchTracker();
+    E('micState').innerHTML = '<i class="dot on"></i>açık';
+    E('micBtn').textContent = 'Mikrofonu kapat';
+    E('micBtn').classList.remove('go');
+    E('micBtn').classList.add('danger');
+    startMicLoop();
+    return true;
+  }
+
   function mikAc() {
+    // Önce ham (işlemsiz) giriş: en temiz perde bilgisi
     return navigator.mediaDevices.getUserMedia({
       audio: {
         echoCancellation: false,
@@ -4408,23 +4491,32 @@ textarea:focus, select:focus {
         autoGainControl: false,
         channelCount: 1
       }
-    }).then(function(stream) {
-      var c = ac();
-      var src = c.createMediaStreamSource(stream);
-      ANL = c.createAnalyser();
-      // 4096 örnek ≈ 93 ms @44.1kHz: düşük perdelerde (≥65 Hz) yeterli periyot
-      ANL.fftSize = 4096;
-      ANL.smoothingTimeConstant = 0;
-      BUF = new Float32Array(ANL.fftSize);
-      src.connect(ANL);
-      MIC = { stream: stream, src: src };
-      pitchTracker = newPitchTracker();
-      E('micState').innerHTML = '<i class="dot on"></i>açık';
-      E('micBtn').textContent = 'Mikrofonu kapat';
-      E('micBtn').classList.remove('go');
-      E('micBtn').classList.add('danger');
-      startMicLoop();
-      return true;
+    }).then(function (stream) {
+      return attachMicStream(stream, 'raw');
+    }).catch(function () {
+      // Kısıtlar reddedilirse basit istek
+      return navigator.mediaDevices.getUserMedia({ audio: true })
+        .then(function (stream) { return attachMicStream(stream, 'default'); });
+    });
+  }
+
+  /**
+   * Ham giriş çok zayıfsa iOS'un ses işlemesini devreye al.
+   * iOS'ta voice processing açıkken seviye belirgin yükselir.
+   */
+  function reopenMicWithDefaults() {
+    if (!MIC || !MIC.stream) return;
+    try {
+      MIC.stream.getTracks().forEach(function (t) { t.stop(); });
+    } catch (e) {}
+
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var lvl = E('micLevel');
+      if (lvl) lvl.textContent = 'yeniden bağlanıyor…';
+      attachMicStream(stream, 'default');
+      showToast('Mikrofon yeniden bağlandı (sistem ses işlemesi açık).', 'ok');
+    }).catch(function () {
+      showToast('Mikrofon yeniden açılamadı.', 'bad');
     });
   }
 
@@ -4470,24 +4562,32 @@ textarea:focus, select:focus {
       // Giriş seviyesi göstergesi (ham, kazançsız)
       var lvl = E('micLevel');
       if (lvl) {
-        var db = rawDb();
-        var txt;
-        if (db === -Infinity) txt = 'sessiz';
-        else txt = Math.round(db) + ' dB';
+        var rawD = rawDb();
+        var effD = effectiveDb();
         var cls = '';
-        if (db > -12) cls = 'c-bad';        // kırpma riski
-        else if (db > -45) cls = 'c-ok';     // iyi
-        else if (db > -60) cls = 'c-warn';   // zayıf
+        if (effD > -6) cls = 'c-warn';         // kırpma sınırında
+        else if (effD > -30) cls = 'c-ok';     // iyi
+        else if (effD > -45) cls = 'c-warn';   // zayıf
         else cls = 'c-bad';
-        lvl.innerHTML = '<span class="' + cls + '">' + txt + '</span>' +
-          (agc.gain > 1.2 ? ' · <span class="c-mut">+' + (20 * Math.log10(agc.gain)).toFixed(0) + ' dB kazanç</span>' : '');
+
+        var effTxt = (effD === -Infinity) ? 'sessiz' : Math.round(effD) + ' dB';
+        var gainDb = 20 * Math.log10(agc.gain * MIC_BOOST);
+        lvl.innerHTML =
+          '<span class="' + cls + '">' + effTxt + '</span>' +
+          '<span class="c-mut"> · ham ' + (rawD === -Infinity ? '—' : Math.round(rawD) + ' dB') +
+          (gainDb > 3 ? ' · +' + Math.round(gainDb) + ' dB' : '') + '</span>';
       }
 
-      // Çok düşük seviye: 4 sn sonra bir kez uyar
-      if (!lowLevelWarned && micOpenedAt && performance.now() - micOpenedAt > 4000) {
-        if (agc.rawPeak < 0.0025) {
+      // Çok düşük seviye: önce otomatik mikrofon ayarı dene, sonra uyar
+      if (!lowLevelWarned && micOpenedAt && performance.now() - micOpenedAt > 3500) {
+        if (agc.rawPeak < 0.0015) {
           lowLevelWarned = true;
-          showToast('Mikrofon seviyesi çok düşük. Cihazı yaklaştır, kılıfı çıkar; iPhone’da Ayarlar → Safari → Mikrofon iznini kontrol et.', 'bad');
+          if (!micFallbackTried) {
+            micFallbackTried = true;
+            reopenMicWithDefaults();
+          } else {
+            showToast('Mikrofon seviyesi çok düşük. Kulaklık tak, kılıfı çıkar ve Sağ panelden “Mikrofon kazancı”nı artır.', 'bad');
+          }
         }
       }
 
@@ -5051,11 +5151,14 @@ textarea:focus, select:focus {
     var totalDur = 1.6;
 
     if (S.soru.tur === 'ses') {
-      var gainPerNote = S.soru.notes.length === 1 ? 0.38 : 0.30;
+      // Tek ses / akor: kullanıcının seçtiği süre kadar çınlasın
+      var gainPerNote = S.soru.notes.length === 1 ? 0.34 : 0.24;
+      var noteLen = S.soru.notes.length === 1 ? NOTE_DUR * 1.15 : NOTE_DUR;
       for (var i = 0; i < S.soru.notes.length; i++) {
-        piano(S.soru.notes[i], now, 1.5, gainPerNote);
+        piano(S.soru.notes[i], now, noteLen, gainPerNote);
       }
-      totalDur = S.soru.notes.length === 1 ? 1.55 : 1.75;
+      // Dinleme penceresi: nota sönümü bitene kadar + pay
+      totalDur = noteLen * 0.85 + 0.35;
     } else if (S.soru.tur === 'solfej') {
       // Ezgi: notalar gerçek zamanlamasıyla çalınır (melody.notes[].t ms cinsinden)
       var mel = S.soru.melody;
@@ -5070,7 +5173,11 @@ textarea:focus, select:focus {
 
         for (var k2 = 0; k2 < mel.notes.length; k2++) {
           var n2 = mel.notes[k2];
-          piano(n2.midi, base2 + n2.t / 1000, (n2.dur / 1000) * 0.95, 0.34);
+          var slotSec = ((mel.beatsPerMeasure || 4) / (mel.notes.length / mel.measures)) * 60 / BPM;
+          if (!isFinite(slotSec) || slotSec <= 0) slotSec = 1.6;
+          // Nota, kendi dilimini aşmayacak şekilde uzatılır (üst üste binmesin)
+          var melDur = Math.min(slotSec * 0.92, Math.max(n2.dur / 1000, NOTE_DUR * 0.55));
+          piano(n2.midi, base2 + n2.t / 1000, melDur, 0.3);
         }
         var lastN = mel.notes[mel.notes.length - 1];
         totalDur = countInBeats * (beatMs / 1000) + (lastN.t + lastN.dur) / 1000 + 0.4;
@@ -6726,6 +6833,24 @@ textarea:focus, select:focus {
     var calibBtn = E('micCalib');
     if (calibBtn) calibBtn.onclick = calibrateNoiseFloor;
 
+    var boost = E('micBoost');
+    var boostLabel = E('micBoostV');
+    function applyMicBoost() {
+      if (!boost) return;
+      MIC_BOOST = boost.value / 100;
+      if (boostLabel) boostLabel.textContent = MIC_BOOST.toFixed(MIC_BOOST < 2 ? 1 : 0) + '×';
+      try { localStorage.setItem('duyus_mic_boost_v1', String(MIC_BOOST)); } catch (e) {}
+    }
+    if (boost) {
+      try {
+        var savedBoost = parseFloat(localStorage.getItem('duyus_mic_boost_v1'));
+        if (isFinite(savedBoost) && savedBoost >= 1 && savedBoost <= 8) {
+          boost.value = String(Math.round(savedBoost * 100));
+        }
+      } catch (e) {}
+      applyMicBoost();
+      boost.oninput = function() { applyMicBoost(); agcReset(); };
+    }
     E('btnMain').onclick = anaButon;
     E('btnHear').onclick = function() {
       if (S.asama === 1 || S.asama === 5) return;
@@ -6773,10 +6898,19 @@ textarea:focus, select:focus {
       };
     }
 
+    loadNoteDur();
+
     E('maxp').oninput = function() { MAXP = +this.value; E('maxpV').textContent = MAXP; updateReplayUI(); };
     E('bpm').oninput = function() { BPM = +this.value; E('bpmV').textContent = BPM; };
     E('a4').oninput = function() { A4 = +this.value; E('a4V').textContent = A4; E('refA4Label').textContent = A4; };
     E('vol').oninput = function() { VOL = this.value / 100; E('volV').textContent = this.value; if (MG) MG.gain.value = VOL; };
+    E('noteDur').oninput = function() {
+      NOTE_DUR = this.value / 10;
+      E('noteDurV').textContent = NOTE_DUR.toFixed(1) + ' sn';
+      E('noteDurHint').textContent = NOTE_DUR >= 6 ? '(uzun)' : NOTE_DUR <= 1.2 ? '(kısa)' : '';
+      try { localStorage.setItem(NOTE_DUR_KEY, String(NOTE_DUR)); } catch (e) {}
+      memorySave();
+    };
     E('chkAuto').onchange = function() { E('chkAutoV').textContent = this.checked ? 'Açık' : 'Kapalı'; };
 
     document.addEventListener('keydown', function(ev) {
