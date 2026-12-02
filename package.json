@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --port 4173 --strictPort",
-    "test": "node scripts/test-everl.mjs",
+    "test": "node scripts/test-everl.mjs && node scripts/test-pitch.mjs",
     "icons": "node scripts/make-icons.mjs"
   },
   "type": "module",

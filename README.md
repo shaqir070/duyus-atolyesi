@@ -45,6 +45,35 @@ await everl.exportSexp()      // yedek metni
 await everl.importSexp(text)  // geri yükle
 ```
 
+## Perde tespiti (`everl/audio/pitch.js`)
+
+`window.EverlPitch` altında. YIN algoritması (de Cheveigné & Kawahara 2002)
++ parabolik interpolasyon + oktav düzeltmesi + medyan yumuşatma.
+
+```js
+EverlPitch.detectPitch(float32Buffer, sampleRate)
+// → { freq, rms, clarity, tau }
+
+const tracker = new EverlPitch.PitchTracker({ window: 5 })
+tracker.push(result, a4)   // → { freq, midi, nearest, cents, clarity, stable }
+```
+
+Ölçülen doğruluk (sentetik sinyal, 44.1 kHz):
+
+| Sinyal | En kötü hata |
+| --- | --- |
+| saf sinüs, 110–880 Hz | 0.33 cent |
+| harmonik zengin (vokal benzeri) | 0.16 cent |
+| %3 gürültü altında | 4.25 cent |
+| zayıf temel + güçlü 2./3. harmonik | oktav hatası yok |
+
+Eski yöntem (tam sayı gecikmeli otokorelasyon) aynı sinyallerde 2400 cent'e
+kadar sapıyordu. Testler: `npm test` → `scripts/test-pitch.mjs`.
+
+Sessizlik eşiği arayüzden kalibre edilebilir: mikrofon açıkken
+**"Ortam gürültüsünü kalibre et"** 1,5 saniye ölçüm yapıp eşiği ayarlar.
+
+
 ## Teknoloji
 
 Bağımlılıksız tarayıcı kodu (Web Audio, MediaDevices, IndexedDB). Derleme için Vite + `vite-plugin-singlefile`.

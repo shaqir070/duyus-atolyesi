@@ -6,8 +6,10 @@
  * önce çalışır. Bu yüzden uygulama, everl:ready olayını bekler.
  */
 import { everl } from './core/index.js';
+import * as pitch from './audio/pitch.js';
 
 window.everl = everl;
+window.EverlPitch = pitch;
 
 everl.ready
   .then(() => window.dispatchEvent(new CustomEvent('everl:ready', { detail: everl })))

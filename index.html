@@ -2736,8 +2736,10 @@ textarea:focus, select:focus {
       </div>
       <p class="hint">Otomatik sınav akışı için mikrofonu bir kez açman yeterli. Soru çalınırken analiz kilitlenir.</p>
       <button class="btn go wide" id="micBtn">Mikrofonu etkinleştir</button>
+      <button class="btn sm wide" id="micCalib" style="margin-top:6px" disabled
+              data-tip="Odada sessizken 1,5 sn ölçüm yapar">Ortam gürültüsünü kalibre et</button>
       <div class="vu-wrap" title="Canlı giriş seviyesi"><div class="vu-bar" id="vuBar"></div></div>
-      <div class="priv">Sesin kaydedilmez ve sunucuya gönderilmez; yalnızca tarayıcı içinde anlık işlenir.</div>
+      <div class="priv" id="micPriv">Sesin kaydedilmez ve sunucuya gönderilmez; yalnızca tarayıcı içinde anlık işlenir.</div>
     </div>
 
     <div class="card">
@@ -3543,12 +3545,30 @@ textarea:focus, select:focus {
   var RAF = null;
   var MIC_LOCKED = false;
 
+  // ---------------------------------------------------------------
+  // Perde tespiti
+  // Yeni motor (YIN + parabolik interpolasyon) varsa onu kullanır;
+  // yoksa eski otokorelasyon yöntemine düşer.
+  // ---------------------------------------------------------------
+  var NOISE_GATE = 0.008;
+  var pitchTracker = null;
+
+  function pitchEngine() {
+    return window.EverlPitch || null;
+  }
+
   function detectPitch(buf, sr) {
+    var eng = pitchEngine();
+    if (eng && eng.detectPitch) {
+      return eng.detectPitch(buf, sr, { rmsGate: NOISE_GATE });
+    }
+
+    // --- yedek: eski yöntem ---
     var n = buf.length;
     var rms = 0;
     for (var i = 0; i < n; i++) rms += buf[i] * buf[i];
     rms = Math.sqrt(rms / n);
-    if (rms < 0.014) return { freq: 0, rms: rms };
+    if (rms < NOISE_GATE) return { freq: 0, rms: rms, clarity: 0 };
 
     var minLag = Math.floor(sr / 1100);
     var maxLag = Math.min(Math.floor(sr / 75), Math.floor(n / 2));
@@ -3556,25 +3576,76 @@ textarea:focus, select:focus {
     var bestCorr = 0;
 
     for (var lag = minLag; lag <= maxLag; lag++) {
-      var corr = 0;
-      var e1 = 0;
-      var e2 = 0;
+      var corr = 0, e1 = 0, e2 = 0;
       for (var j = 0; j < n - lag; j += 2) {
-        var v1 = buf[j];
-        var v2 = buf[j + lag];
-        corr += v1 * v2;
-        e1 += v1 * v1;
-        e2 += v2 * v2;
+        var v1 = buf[j], v2 = buf[j + lag];
+        corr += v1 * v2; e1 += v1 * v1; e2 += v2 * v2;
       }
       var norm = corr / (Math.sqrt(e1 * e2) + 1e-9);
-      if (norm > bestCorr) {
-        bestCorr = norm;
-        bestLag = lag;
-      }
+      if (norm > bestCorr) { bestCorr = norm; bestLag = lag; }
     }
 
-    if (bestCorr < 0.72 || bestLag < 0) return { freq: 0, rms: rms };
-    return { freq: sr / bestLag, rms: rms };
+    if (bestCorr < 0.72 || bestLag < 0) return { freq: 0, rms: rms, clarity: 0 };
+    return { freq: sr / bestLag, rms: rms, clarity: bestCorr };
+  }
+
+  function newPitchTracker() {
+    var eng = pitchEngine();
+    if (eng && eng.PitchTracker) return new eng.PitchTracker({ window: 5 });
+    return null;
+  }
+
+  /* --- ortam gürültüsü kalibrasyonu --- */
+  var calibrating = false;
+
+  function calibrateNoiseFloor() {
+    if (!ANL || calibrating) {
+      showToast('Önce mikrofonu aç.', 'warn');
+      return;
+    }
+    calibrating = true;
+    var btn = E('micCalib');
+    var priv = E('micPriv');
+    var samples = [];
+    var started = performance.now();
+    var origText = btn ? btn.textContent : '';
+
+    if (btn) { btn.disabled = true; btn.textContent = 'Ölçülüyor… (sessiz kal)'; }
+    if (priv) priv.textContent = 'Ortam dinleniyor… sessiz kal, 1,5 saniye.';
+
+    function sample() {
+      if (!ANL) {
+        calibrating = false;
+        if (btn) { btn.disabled = false; btn.textContent = origText; }
+        return;
+      }
+      ANL.getFloatTimeDomainData(BUF);
+      var n = BUF.length;
+      var e = 0;
+      for (var i = 0; i < n; i++) e += BUF[i] * BUF[i];
+      samples.push(Math.sqrt(e / n));
+
+      if (performance.now() - started < 1500) {
+        requestAnimationFrame(sample);
+        return;
+      }
+
+      // 95. yüzdelik gürültü seviyesi × 3 → yeni sessizlik kapısı
+      samples.sort(function(a, b) { return a - b; });
+      var p95 = samples[Math.min(samples.length - 1, Math.floor(samples.length * 0.95))];
+      var gate = Math.max(0.006, Math.min(0.08, p95 * 3));
+      NOISE_GATE = gate;
+      calibrating = false;
+
+      if (btn) { btn.disabled = false; btn.textContent = 'Yeniden kalibre et'; }
+      if (priv) {
+        priv.innerHTML = 'Sesin kaydedilmez; yalnızca tarayıcı içinde işlenir. ' +
+          'Eşik: <b>' + gate.toFixed(4) + '</b> (ortam gürültüsü ' + p95.toFixed(4) + ').';
+      }
+      showToast('Kalibrasyon tamam: eşik ' + gate.toFixed(4), 'ok');
+    }
+
+    requestAnimationFrame(sample);
   }
 
   function mikAc() {
@@ -3584,10 +3655,13 @@ textarea:focus, select:focus {
       var c = ac();
       var src = c.createMediaStreamSource(stream);
       ANL = c.createAnalyser();
-      ANL.fftSize = 2048;
+      // 4096 örnek ≈ 93 ms @44.1kHz: düşük perdelerde (≥65 Hz) yeterli periyot
+      ANL.fftSize = 4096;
+      ANL.smoothingTimeConstant = 0;
       BUF = new Float32Array(ANL.fftSize);
       src.connect(ANL);
       MIC = { stream: stream, src: src };
+      pitchTracker = newPitchTracker();
       E('micState').innerHTML = '<i class="dot on"></i>açık';
       E('micBtn').textContent = 'Mikrofonu kapat';
       E('micBtn').classList.remove('go');
@@ -3604,6 +3678,7 @@ textarea:focus, select:focus {
     }
     MIC = null;
     ANL = null;
+    pitchTracker = null;
     E('micState').innerHTML = '<i class="dot"></i>kapalı';
     E('micBtn').textContent = 'Mikrofonu etkinleştir';
     E('micBtn').classList.remove('danger');
@@ -3617,19 +3692,37 @@ textarea:focus, select:focus {
 
   function startMicLoop() {
     if (RAF) cancelAnimationFrame(RAF);
+    if (!pitchTracker) pitchTracker = newPitchTracker();
+
     function tick() {
       RAF = requestAnimationFrame(tick);
       if (!ANL || !AC) return;
       ANL.getFloatTimeDomainData(BUF);
+
       var res = detectPitch(BUF, AC.sampleRate);
       var vu = Math.min(100, Math.round(res.rms * 380));
       E('vuBar').style.width = vu + '%';
 
       if (MIC_LOCKED) {
+        if (pitchTracker) pitchTracker.reset();
         updateTuner(null);
         prevRms = res.rms;
         return;
       }
+
+      // İzleyici: medyan yumuşatma + oktav sıçraması ayıklama
+      var tracked = pitchTracker
+        ? pitchTracker.push(res, A4)
+        : {
+            freq: res.freq,
+            midi: res.freq ? 69 + 12 * Math.log(res.freq / A4) / Math.LN2 : 0,
+            nearest: res.freq ? Math.round(69 + 12 * Math.log(res.freq / A4) / Math.LN2) : 0,
+            cents: res.freq ? ((69 + 12 * Math.log(res.freq / A4) / Math.LN2) % 1) * 100 : 0,
+            clarity: res.clarity || 0,
+            stable: false
+          };
+
+      var hasPitch = tracked.freq > 65 && tracked.freq < 1200 && tracked.clarity > 0.5;
 
       if (S.asama === 2 && S.soru) {
         var now = performance.now();
@@ -3638,24 +3731,20 @@ textarea:focus, select:focus {
             lastOnsetTime = now;
             recordRhythmTap();
           }
-        } else if (res.freq > 75 && res.freq < 1100) {
-          var mf = freqToMidiFloat(res.freq);
-          var nearest = Math.round(mf);
-          var cents = Math.round((mf - nearest) * 100);
-          updateTuner({ freq: res.freq, midi: nearest, cents: cents });
-          highlightKeySaid(nearest);
-          collectSungPitch(mf, nearest, cents, now);
+        } else if (hasPitch) {
+          var cents = Math.round(tracked.cents * 10) / 10;
+          updateTuner({ freq: tracked.freq, midi: tracked.nearest, cents: cents, clarity: tracked.clarity });
+          highlightKeySaid(tracked.nearest);
+          collectSungPitch(tracked.midi, tracked.nearest, cents, now);
         } else {
           updateTuner(null);
           clearKeySaid();
         }
       } else {
-        if (res.freq > 75 && res.freq < 1100) {
-          var mf0 = freqToMidiFloat(res.freq);
-          var nr0 = Math.round(mf0);
-          var c0 = Math.round((mf0 - nr0) * 100);
-          updateTuner({ freq: res.freq, midi: nr0, cents: c0 });
-          highlightKeySaid(nr0);
+        if (hasPitch) {
+          var c0 = Math.round(tracked.cents * 10) / 10;
+          updateTuner({ freq: tracked.freq, midi: tracked.nearest, cents: c0, clarity: tracked.clarity });
+          highlightKeySaid(tracked.nearest);
         } else {
           updateTuner(null);
           clearKeySaid();
@@ -3681,7 +3770,17 @@ textarea:focus, select:focus {
     var inBand = Math.abs(info.cents) <= ACCEPT_CENTS;
     needle.classList.toggle('out-band', !inBand);
     var sign = info.cents >= 0 ? '+' : '';
-    live.innerHTML = midiName(info.midi) + ' &middot; ' + Math.round(info.freq) + ' Hz &middot; <span class="' + (inBand ? 'c-ok' : 'c-bad') + '">' + sign + info.cents + 'c</span>';
+    var centsText = (Math.round(info.cents * 10) / 10).toFixed(1);
+    var quality = '';
+    if (typeof info.clarity === 'number') {
+      // Ses kalitesi: 1.0 = temiz periyodik sinyal
+      var q = Math.round(info.clarity * 100);
+      var qCls = q >= 85 ? 'c-ok' : q >= 65 ? 'c-warn' : 'c-bad';
+      quality = ' &middot; <span class="' + qCls + '" title="Sinyal netliği">%' + q + '</span>';
+    }
+    live.innerHTML =
+      midiName(info.midi) + ' &middot; ' + Math.round(info.freq) + ' Hz &middot; ' +
+      '<span class="' + (inBand ? 'c-ok' : 'c-bad') + '">' + sign + centsText + 'c</span>' + quality;
   }
 
   /* ========================================================
@@ -5556,10 +5655,16 @@ textarea:focus, select:focus {
 
     E('micBtn').onclick = function() {
       if (MIC) { mikKapat(); return; }
-      mikAc().catch(function(err) {
+      var calibBtn2 = E('micCalib');
+      mikAc().then(function() {
+        if (calibBtn2) calibBtn2.disabled = false;
+      }).catch(function(err) {
         E('stage').innerHTML = '<span class="c-bad">Mikrofon açılamadı (' + escapeHtml(err && err.name ? err.name : 'bilinmeyen') + ').</span>';
       });
     };
+
+    var calibBtn = E('micCalib');
+    if (calibBtn) calibBtn.onclick = calibrateNoiseFloor;
 
     E('btnMain').onclick = anaButon;
     E('btnHear').onclick = function() {
