@@ -8,13 +8,23 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Duyuş Atölyesi">
 <meta name="theme-color" content="#ffffff">
+<meta name="description" content="YTÜ Ses Sanatları Tasarımı (Müzik Teknolojisi) hazırlık atölyesi: kulak eğitimi, solfej, ritim, alan bilgisi testi, hesap laboratuvarı ve eser teslim rehberi. Tarayıcıda çalışır, kurulum gerektirmez.">
+<meta name="application-name" content="Duyuş Atölyesi">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Duyuş &amp; Müzik Teknolojileri Atölyesi">
+<meta property="og:description" content="YTÜ SSTP hazırlık: kulak eğitimi, solfej, ritim ve müzik teknolojisi alan bilgisi.">
+<meta property="og:locale" content="tr_TR">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png">
 <title>Duyuş &amp; Müzik Teknolojileri Atölyesi · YTÜ SSTP Hazırlık</title>
 <style>
 :root {
   --bg: #f3f6fb;
   --card: #ffffff;
   --ink: #0f172a;
-  --mut: #64748b;
+  --mut: #5e6e84;
   --line: #e2e8f0;
   --blue: #1d4ed8;
   --blue2: #3b82f6;
@@ -98,9 +108,9 @@ body {
   left: 0;
   right: 0;
   text-align: center;
-  font-size: 9.5px;
-  font-weight: 600;
-  color: var(--mut);
+  font-size: 10px;
+  font-weight: 700;
+  color: #3f4c5f;
   pointer-events: none;
 }
 
@@ -1573,6 +1583,25 @@ th {
         <span class="c-mut">Henüz tamamlanmış oturum yok.</span>
       </div>
     </div>
+
+    <div class="card">
+      <div class="eyebrow">
+        <span>Kalıcı Hafıza</span>
+        <span class="chip" id="memBackend">—</span>
+      </div>
+      <div id="memStats" style="font-size:12px;color:var(--mut);line-height:1.7">
+        Yükleniyor…
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn sm" id="memExport">Yedek al</button>
+        <button class="btn sm" id="memImport">Yedekten yükle</button>
+        <button class="btn sm danger" id="memWipe">Hafızayı sil</button>
+      </div>
+      <input type="file" id="memFile" accept=".sexp,.txt,text/plain" style="display:none">
+      <p class="c-mut" style="font-size:11px;margin:8px 0 0">
+        İlerlemen bu cihazda saklanır. Yedek dosyası okunabilir bir metin dosyasıdır.
+      </p>
+    </div>
   </aside>
 
   <section>
@@ -1659,7 +1688,7 @@ th {
      ======================== -->
 <main class="wrap" id="stage2View" style="display:none">
   <aside>
-    <h1 class="hero-title">Teoriyi kavra.<span>Sınavda öne geç.</span></h1>
+    <h2 class="hero-title">Teoriyi kavra.<span>Sınavda öne geç.</span></h2>
     <p class="lead">
       YTÜ Müzik Teknolojisi 2. Aşama <b>Alan Bilgisi Testi (%60)</b> ve <b>Eser Teslimi (%30)</b> için 12 kaynaklı konu anlatımı, deneme sınavı, kütüphane ve stüdyo hesaplama laboratuvarı.
     </p>
@@ -1712,7 +1741,7 @@ th {
         Sol menüden konu kategorisi seçerek veya aşağıda arama yaparak tüm kaynaklardan derlenmiş özet ders notlarına çalışabilir, ardından tek tıkla o konunun testine geçebilirsin.
       </p>
       <div class="study-toolbar">
-        <input type="search" class="study-search" id="studySearch" placeholder="Konu, formül veya kavram ara (örn: Nyquist, Haas, LUFS, 5.1, Sabine, OP-AMP)…">
+        <input type="search" class="study-search" id="studySearch" aria-label="Konu, formül veya kavram ara" placeholder="Konu, formül veya kavram ara (örn: Nyquist, Haas, LUFS, 5.1, Sabine, OP-AMP)…">
         <button class="btn sm" id="studyExpandAll">Tümünü Aç / Kapat</button>
       </div>
       <div class="lesson-list" id="studyList"></div>
@@ -1889,8 +1918,8 @@ th {
       <div style="background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin-bottom:12px">
         <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--mut)">Standart Dosya &amp; Klasör Adı Oluşturucu (Türkçe karakter/boşluksuz)</div>
         <div class="name-gen-row">
-          <input type="text" id="pName" placeholder="Ad Soyad (örn: Ahmet Yılmaz)">
-          <input type="text" id="pSong" placeholder="Eser Adı (örn: Gece Yağmuru)">
+          <input type="text" id="pName" aria-label="Ad Soyad" placeholder="Ad Soyad (örn: Ahmet Yılmaz)">
+          <input type="text" id="pSong" aria-label="Eser adı" placeholder="Eser Adı (örn: Gece Yağmuru)">
           <button class="btn sm go" id="pCopyBtn">Adı Kopyala</button>
         </div>
         <div class="proj-tree" id="pTreePreview"></div>
@@ -1915,15 +1944,15 @@ th {
       </p>
 
       <div class="study-toolbar">
-        <input type="search" class="study-search" id="libSearch" placeholder="Kitap, yazar, standart veya konu ara (örn: Ufuk Önen, AES, Koro, Mixing, Manley)…">
+        <input type="search" class="study-search" id="libSearch" aria-label="Kitap, yazar, standart veya konu ara" placeholder="Kitap, yazar, standart veya konu ara (örn: Ufuk Önen, AES, Koro, Mixing, Manley)…">
         <button class="btn sm go" id="libToggleAdd">+ Yeni PDF / Kaynak Ekle</button>
       </div>
 
       <div class="lib-add-box" id="libAddBox">
         <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;color:var(--blue);margin-bottom:8px">Kütüphaneye Yeni Kaynak Ekle</div>
         <div class="lib-form-grid">
-          <input type="text" id="libNewTitle" placeholder="PDF / Kitap Adı *">
-          <input type="text" id="libNewAuthor" placeholder="Yazar / Kurum">
+          <input type="text" id="libNewTitle" aria-label="PDF veya kitap adı" placeholder="PDF / Kitap Adı *">
+          <input type="text" id="libNewAuthor" aria-label="Yazar veya kurum" placeholder="Yazar / Kurum">
           <select id="libNewCat">
             <option value="akustik">Akustik &amp; Psikoakustik</option>
             <option value="titresim">Titreşim &amp; Dalga Mekaniği</option>
@@ -1935,7 +1964,7 @@ th {
             <option value="sentez">Sentez, MIDI &amp; Teori</option>
           </select>
         </div>
-        <textarea id="libNewDesc" rows="2" placeholder="Kısa özet veya çalışılacak bölümler…"></textarea>
+        <textarea id="libNewDesc" aria-label="Kısa özet veya çalışılacak bölümler" rows="2" placeholder="Kısa özet veya çalışılacak bölümler…"></textarea>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
           <button class="btn sm" id="libCancelAdd">Vazgeç</button>
           <button class="btn sm go" id="libSaveAdd">Kütüphaneye Kaydet</button>
@@ -1990,6 +2019,7 @@ th {
   Duyuş &amp; Müzik Teknolojileri Atölyesi &middot; YTÜ Ses Sanatları Tasarımı Hazırlık &middot; Tüm işlemler tarayıcı içinde yerel olarak çalışır.
 </footer>
 
+<script type="module" src="./everl/boot.js"></script>
 <script>
 (function() {
   'use strict';
@@ -1998,6 +2028,20 @@ th {
      HELPERS & CONSTANTS
      ======================================================== */
   var E = function(id) { return document.getElementById(id); };
+
+  // Kullanıcı girdisini HTML'e basmadan önce kaçışla (XSS / bozuk render koruması)
+  function escapeHtml(value) {
+    if (value === null || value === undefined) return '';
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  // Öznitelik değeri olarak güvenli kullanım (ör. data-libdel="...")
+  function attr(value) { return escapeHtml(value); }
+
   var NOTE_TR = ['Do', 'Do#', 'Re', 'Mib', 'Mi', 'Fa', 'Fa#', 'Sol', 'Lab', 'La', 'Sib', 'Si'];
   var HIST_KEY = 'duyus_hist_v3';
   var READ_KEY = 's2_read_units_v3';
@@ -2680,16 +2724,21 @@ th {
       S.sessionActive = true;
       S.paused = false;
       E('btnMain').textContent = '⏸ Akışı Duraklat';
+      // Mikrofon izni sorunun çalınmasını BLOKLAMAZ:
+      // istek arka planda yürür, soru hemen başlar.
       if (!MIC && S.soru.tur !== 'ritim') {
-        mikAc().then(function() {
-          soruCalVeDinle();
-        }).catch(function() {
-          E('stage').innerHTML = '<span class="c-warn">Mikrofon kapalı — yine de soruyu dinleyip çalışabilirsin.</span>';
-          soruCalVeDinle();
+        mikAc().catch(function(err) {
+          var name = (err && err.name) ? String(err.name) : 'bilinmeyen';
+          if (name === 'NotAllowedError' || name === 'SecurityError') {
+            showToast('Mikrofon izni verilmedi. Soruları dinleyebilirsin ama söyleyerek puan alamazsın.');
+          } else if (name === 'NotFoundError') {
+            showToast('Mikrofon bulunamadı. Soruları dinleyebilirsin.');
+          } else {
+            showToast('Mikrofon açılamadı (' + name + '). Soruları dinleyebilirsin.');
+          }
         });
-      } else {
-        soruCalVeDinle();
       }
+      soruCalVeDinle();
     } else {
       pauseAutoFlow('Otomatik akış duraklatıldı. Devam etmek için tekrar bas.');
     }
@@ -2926,6 +2975,28 @@ th {
       score: total
     });
 
+    // Kalıcı hafızaya anlamlı bir kayıt bırak
+    if (memoryReady && window.everl) {
+      var modeLabel = '';
+      for (var m = 0; m < MODES.length; m++) {
+        if (MODES[m].id === S.mod) modeLabel = MODES[m].label;
+      }
+      window.everl
+        .remember('1. Aşama oturumu: ' + modeLabel + ' · ' + total + '/100 puan (' + (passed ? 'barajı geçti' : 'baraj altında') + ')', {
+          kind: 'exam',
+          meta: {
+            mod: S.mod,
+            modLabel: modeLabel,
+            score: total,
+            passed: passed,
+            questions: S.sonuclar.map(function(r, idx) {
+              return { i: idx + 1, title: r.title, earned: r.earned, max: r.max, ratio: r.ratio };
+            })
+          }
+        })
+        .catch(function() {});
+    }
+
     var rows = '';
     for (var i = 0; i < S.sorular.length; i++) {
       var r = S.sonuclar[i] || { title: S.sorular[i].title, earned: 0, max: S.sorular[i].puan };
@@ -3062,6 +3133,7 @@ th {
       list.unshift(entry);
       localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, 6)));
       renderHist();
+      memorySave();
     } catch (e) {}
   }
   function renderHist() {
@@ -3524,6 +3596,7 @@ th {
   }
   function saveSet(key, arr) {
     try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {}
+    memorySave();
   }
 
   function renderS2Cats() {
@@ -3946,7 +4019,7 @@ th {
     var sideList = E('sidebarLibList');
     if (sideList) {
       sideList.innerHTML = allItems.map(function(item) {
-        return '<li>' + (item.author ? item.author + ' — ' : '') + '<b>' + item.title + '</b></li>';
+        return '<li>' + (item.author ? escapeHtml(item.author) + ' — ' : '') + '<b>' + escapeHtml(item.title) + '</b></li>';
       }).join('');
     }
 
@@ -3969,26 +4042,26 @@ th {
     for (var i = 0; i < filtered.length; i++) {
       var it = filtered[i];
       var isRead = readList.indexOf(it.id) !== -1;
-      var tagsHtml = (it.tags || []).map(function(t) { return '<span class="lib-tag">' + t + '</span>'; }).join('');
+      var tagsHtml = (it.tags || []).map(function(t) { return '<span class="lib-tag">' + escapeHtml(t) + '</span>'; }).join('');
       html +=
         '<div class="lib-card' + (isRead ? ' read' : '') + '">' +
           '<div>' +
             '<div class="lib-head">' +
               '<div>' +
-                '<div class="lib-title">' + it.title + '</div>' +
-                '<div class="lib-author">' + (it.author || 'Kişisel PDF') + '</div>' +
+                '<div class="lib-title">' + escapeHtml(it.title) + '</div>' +
+                '<div class="lib-author">' + escapeHtml(it.author || 'Kişisel PDF') + '</div>' +
               '</div>' +
-              '<span class="chip ' + (isRead ? 'ok' : '') + '">' + (it.badge || 'PDF') + '</span>' +
+              '<span class="chip ' + (isRead ? 'ok' : '') + '">' + escapeHtml(it.badge || 'PDF') + '</span>' +
             '</div>' +
-            '<p class="lib-desc" style="margin-top:8px">' + (it.desc || '') + '</p>' +
+            '<p class="lib-desc" style="margin-top:8px">' + escapeHtml(it.desc || '') + '</p>' +
           '</div>' +
           '<div>' +
             (tagsHtml ? '<div class="lib-tags" style="margin-bottom:9px">' + tagsHtml + '</div>' : '') +
             '<div class="lib-actions">' +
-              '<button class="btn sm" data-libread="' + it.id + '">' + (isRead ? '✓ İncelendi' : 'İncelendi işaretle') + '</button>' +
+              '<button class="btn sm" data-libread="' + attr(it.id) + '">' + (isRead ? '✓ İncelendi' : 'İncelendi işaretle') + '</button>' +
               '<div style="display:flex;gap:5px">' +
-                (it.custom ? '<button class="btn sm danger" data-libdel="' + it.id + '">Sil</button>' : '') +
-                '<button class="btn sm go" data-libquiz="' + it.cat + '">Test Çöz &rarr;</button>' +
+                (it.custom ? '<button class="btn sm danger" data-libdel="' + attr(it.id) + '">Sil</button>' : '') +
+                '<button class="btn sm go" data-libquiz="' + attr(it.cat) + '">Test Çöz &rarr;</button>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -4154,49 +4227,33 @@ th {
      STAGE SWITCHER, PWA & INIT
      ======================================================== */
   function setupPWA() {
-    try {
-      var c = document.createElement('canvas');
-      c.width = 180; c.height = 180;
-      var ctx = c.getContext('2d');
-      var grd = ctx.createLinearGradient(0, 0, 180, 180);
-      grd.addColorStop(0, '#1d4ed8');
-      grd.addColorStop(1, '#2563eb');
-      ctx.fillStyle = grd;
-      ctx.fillRect(0, 0, 180, 180);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 96px system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('♫', 90, 96);
-      c.toBlob(function(blob) {
-        if (!blob) return;
-        var link = document.createElement('link');
-        link.rel = 'apple-touch-icon';
-        link.href = URL.createObjectURL(blob);
-        document.head.appendChild(link);
-      }, 'image/png');
-
-      var manifest = {
-        name: 'Duyuş & Müzik Teknolojileri Atölyesi',
-        short_name: 'Duyuş Atölyesi',
-        display: 'standalone',
-        background_color: '#f3f6fb',
-        theme_color: '#1d4ed8'
-      };
-      var mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-      var mLink = document.createElement('link');
-      mLink.rel = 'manifest';
-      mLink.href = URL.createObjectURL(mBlob);
-      document.head.appendChild(mLink);
-    } catch (e) {}
-
+    // Ses kilidini çöz: iOS, kullanıcı etkileşimi olmadan AudioContext'i
+    // askıda tutar. İlk dokunuş/klikte somut bir ses üretmek gerekir.
     var unlockAudio = function() {
-      try { ac(); } catch (e) {}
+      try {
+        var c = ac();
+        if (c.state === 'suspended') c.resume().catch(function() {});
+        // Sessiz ama gerçek bir buffer çalıp kilidi aç
+        var b = c.createBuffer(1, 1, c.sampleRate);
+        var s = c.createBufferSource();
+        s.buffer = b;
+        s.connect(c.destination);
+        s.start(0);
+      } catch (e) {}
       window.removeEventListener('touchstart', unlockAudio, true);
       window.removeEventListener('pointerdown', unlockAudio, true);
+      window.removeEventListener('keydown', unlockAudio, true);
     };
     window.addEventListener('touchstart', unlockAudio, true);
     window.addEventListener('pointerdown', unlockAudio, true);
+    window.addEventListener('keydown', unlockAudio, true);
+
+    // Service worker: yalnızca güvenli bağlamda (https / localhost)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
+      });
+    }
   }
 
   function init() {
@@ -4223,7 +4280,7 @@ th {
     E('micBtn').onclick = function() {
       if (MIC) { mikKapat(); return; }
       mikAc().catch(function(err) {
-        E('stage').innerHTML = '<span class="c-bad">Mikrofon açılamadı (' + err + ').</span>';
+        E('stage').innerHTML = '<span class="c-bad">Mikrofon açılamadı (' + escapeHtml(err && err.name ? err.name : 'bilinmeyen') + ').</span>';
       });
     };
 
@@ -4300,7 +4357,149 @@ th {
     initStage2();
   }
 
-  init();
+  /* ========================================================
+     KALICI HAFIZA BAĞLANTISI (everl)
+     ======================================================== */
+  var memoryReady = false;
+
+  function memorySave() {
+    if (memoryReady && window.everl) window.everl.persistApp();
+  }
+
+  /* --- Kalıcı Hafıza kartı --- */
+  function renderMemoryCard() {
+    var everl = window.everl;
+    var statsEl = E('memStats');
+    var backendEl = E('memBackend');
+    if (!everl || !statsEl) return;
+
+    everl
+      .stats()
+      .then(function(s) {
+        backendEl.textContent = s.backend === 'indexedDB' ? 'IndexedDB' : 'tarayıcı';
+        statsEl.innerHTML =
+          '<div>' + s.facts + ' olgu · ' + s.episodes + ' kayıt · ' + s.concepts + ' kavram</div>' +
+          '<div class="c-mut" style="font-size:11px;margin-top:2px">Bu cihazda saklanıyor, sunucuya gönderilmiyor.</div>';
+      })
+      .catch(function() {
+        statsEl.textContent = 'Hafıza durumu okunamadı.';
+      });
+  }
+
+  function downloadText(filename, text) {
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  function wireMemoryCard() {
+    var everl = window.everl;
+    if (!everl) return;
+
+    var exportBtn = E('memExport');
+    if (exportBtn) {
+      exportBtn.onclick = function() {
+        everl
+          .exportSexp()
+          .then(function(text) {
+            var d = new Date();
+            var stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            downloadText('duyus-yedek-' + stamp + '.sexp', text);
+            showToast('Yedek indirildi.');
+          })
+          .catch(function() { showToast('Yedek alınamadı.'); });
+      };
+    }
+
+    var importBtn = E('memImport');
+    var fileInput = E('memFile');
+    if (importBtn && fileInput) {
+      importBtn.onclick = function() { fileInput.click(); };
+      fileInput.onchange = function() {
+        var file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function() {
+          everl
+            .importSexp(String(reader.result), { merge: false })
+            .then(function(res) {
+              showToast('Yedek yüklendi (' + res.facts + ' olgu, ' + res.episodes + ' kayıt).');
+              modSec(S.mod);
+              initStage2();
+              renderHist();
+              renderMemoryCard();
+            })
+            .catch(function(err) {
+              showToast('Yedek okunamadı: ' + (err && err.message ? err.message : 'geçersiz dosya'));
+            });
+        };
+        reader.readAsText(file);
+        fileInput.value = '';
+      };
+    }
+
+    var wipeBtn = E('memWipe');
+    if (wipeBtn) {
+      wipeBtn.onclick = function() {
+        if (!window.confirm('Tüm ilerleme ve hafıza silinecek. Emin misin?')) return;
+        everl
+          .wipe()
+          .then(function() {
+            showToast('Hafıza silindi.');
+            renderHist();
+            renderMemoryCard();
+          })
+          .catch(function() { showToast('Silinemedi.'); });
+      };
+    }
+
+    renderMemoryCard();
+  }
+
+  function memoryBoot() {
+    var everl = window.everl;
+    if (!everl) {
+      init();
+      return;
+    }
+    memoryReady = true;
+
+    everl
+      .restoreApp()
+      .then(function(result) {
+        if (result && result.restored > 0) {
+          console.info('[everl] ' + result.restored + ' kayıt kalıcı hafızadan geri yüklendi');
+        }
+      })
+      .catch(function(err) {
+        console.warn('[everl] geri yükleme atlandı:', err && err.message);
+      })
+      .then(function() {
+        init();
+        wireMemoryCard();
+        // İlk açılışta mevcut durumu kaydet ve sürümü olgu olarak yaz
+        everl.learn('app.lastSession', new Date().toISOString(), { conf: 0.9, source: 'boot' });
+        everl.remember('Uygulama açıldı', { kind: 'session' });
+        everl.persistApp({ immediate: true });
+        renderMemoryCard();
+      });
+  }
+
+  if (window.everl) {
+    memoryBoot();
+  } else {
+    window.addEventListener('everl:ready', memoryBoot, { once: true });
+    // Güvenlik ağı: motor hiç yüklenmezse uygulama yine açılsın
+    setTimeout(function() {
+      if (!memoryReady) memoryBoot();
+    }, 3000);
+  }
 })();
 </script>
 </body>
