@@ -46,7 +46,6 @@ await everl.importSexp(text)  // geri yükle
 ```
 
 ## Perde tespiti (`everl/audio/pitch.js`)
-
 `window.EverlPitch` altında. YIN algoritması (de Cheveigné & Kawahara 2002)
 + parabolik interpolasyon + oktav düzeltmesi + medyan yumuşatma.
 
@@ -73,6 +72,40 @@ kadar sapıyordu. Testler: `npm test` → `scripts/test-pitch.mjs`.
 Sessizlik eşiği arayüzden kalibre edilebilir: mikrofon açıkken
 **"Ortam gürültüsünü kalibre et"** 1,5 saniye ölçüm yapıp eşiği ayarlar.
 
+## Ritim motoru (`everl/audio/rhythm.js`)
+
+Çok ölçülü ritim üretimi, gösterimi ve **zamanlama tabanlı** puanlama.
+Eski sürüm yalnızca vuruş sayısını sayıyordu; kayarak vursan da tam puan
+alınabiliyordu. Yeni motor beklenen zamana hizalayıp ms cinsinden sapma ölçer.
+
+```js
+const p = EverlRhythm.generateRhythm({ aksak: false, measures: 4, level: 2 })
+const grid = EverlRhythm.onsets(p, 72)        // beklenen vuruş zamanları (ms)
+EverlRhythm.scorePerformance(p, taps, { bpm: 72, toleranceMs: 130 })
+// → { ratio, hits, extras, offsetMs, absDevMs, perMeasure[], details[] }
+```
+
+- **Ölçü başına puanlama** (YTÜ resmî kuralı): bir ölçüyü doğru yapmak kısmi puan kazandırır.
+- **Global kayma düzeltmesi**: kullanıcının sistematik tepki gecikmesini tahmin edip
+  telafi eder (aksi halde herkes "geç" görünürdü).
+- **Fazla vuruş cezası** ve **senkron bozulması** tespiti.
+- Aksak usuller gerçek gruplamayla gösterilir: 5/8 (2+3), 7/8 (2+2+3), 9/8 (2+2+2+3).
+
+## Sınav profilleri (`everl/data/exams.js`)
+
+Kaynağı ve yılı belirtilmiş beş profil. Uygulama ritim ölçü sayısını,
+soru dağılımını ve toplam puanı buradan alır.
+
+| Profil | Ritim | Kaynak |
+| --- | --- | --- |
+| **YTÜ** | 2 × 2 ölçü | YTÜ 2026-27 içerik bilgisi PDF |
+| **YTÜ+** | 2 × 4 ölçü | YTÜ yapısı + akran üniversite standardı |
+| **İTÜ** | 2 × 4 ölçü, tek ses dahil | İTÜ TMDK 2026-27 kabul esasları |
+| **DEÜ** | ritim yok | DEÜ GSF yetenek sınavı sayfası |
+| **MGÜ** | 1 × 4 ölçü | MGÜ 2026-27 kılavuzu |
+
+Önemli bulgu: ritim ölçü sayısı üniversiteye göre değişiyor. YTÜ 2 ölçü,
+MGÜ ve İTÜ 4 ölçü sorar. DEÜ 1. aşamada ritim hiç sormaz — tını ayrıştırma ölçer.
 
 ## Teknoloji
 

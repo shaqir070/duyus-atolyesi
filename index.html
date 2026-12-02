@@ -2334,7 +2334,7 @@ textarea:focus, select:focus {
 
 .lib-add-box { background: var(--card-2); border-radius: var(--r-md); }
 
-/* ritim */
+/* --- ritim --- */
 .rhy-box { background: var(--card-2); border-radius: var(--r-md); }
 .tap-pad {
   border-radius: var(--r-md);
@@ -2346,6 +2346,237 @@ textarea:focus, select:focus {
 }
 
 .tap-pad:active { transform: scale(0.98); }
+
+/* yeni ritim görünümü */
+.rhy-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.rhy-meter {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rhy-measure-count {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+
+.rhy-measures {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rhy-measure {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px 9px 8px;
+  border-radius: var(--r-sm);
+  background: var(--card);
+  border: 1px solid var(--line);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.rhy-measure.ok { border-color: var(--ok-border); background: var(--ok-soft); }
+.rhy-measure.warn { border-color: var(--warn-border); background: var(--warn-soft); }
+.rhy-measure.bad { border-color: var(--bad-border); background: var(--bad-soft); }
+
+.rhy-num {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 800;
+  background: var(--bg-2);
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+
+.rhy-beats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+/* bir vuruş grubu (aksak usulde 2+3 gibi) */
+.rhy-beat {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--line) 35%, transparent);
+}
+
+/* grup içi dilim: sekizlik hücre */
+.rhy-cell {
+  display: block;
+  width: 9px;
+  height: 20px;
+  border-radius: 2px;
+  background: var(--line);
+  transition: background 0.12s ease, height 0.12s ease;
+}
+
+.rhy-cell.sub {
+  height: 13px;
+  width: 7px;
+  opacity: 0.75;
+}
+
+.rhy-cell.on {
+  background: var(--blue);
+  height: 24px;
+}
+
+.rhy-cell.sub.on {
+  height: 17px;
+}
+
+.rhy-status {
+  margin-top: 11px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.rhy-feedback {
+  margin-top: 11px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  font-size: 12.5px;
+  line-height: 1.55;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.rhy-feedback.ok { border-color: var(--ok-border); background: var(--ok-soft); color: var(--ok); }
+.rhy-feedback.warn { border-color: var(--warn-border); background: var(--warn-soft); color: var(--warn); }
+.rhy-feedback.bad { border-color: var(--bad-border); background: var(--bad-soft); color: var(--bad); }
+
+.rhy-per-measure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.rhy-pm {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+
+.rhy-pm.ok { border-color: var(--ok-border); background: var(--ok-soft); color: var(--ok); }
+.rhy-pm.warn { border-color: var(--warn-border); background: var(--warn-soft); color: var(--warn); }
+.rhy-pm.bad { border-color: var(--bad-border); background: var(--bad-soft); color: var(--bad); }
+
+.tap-pad small {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.8;
+  letter-spacing: 0.02em;
+  margin-top: 2px;
+}
+
+/* --- sınav profili --- */
+.exam-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.exam-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.exam-opt:hover { border-color: var(--blue-border); background: var(--blue-soft); }
+
+.exam-opt.on {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  box-shadow: 0 0 0 1px var(--blue) inset;
+}
+
+.exam-opt .eo-dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--card);
+}
+
+.exam-opt.on .eo-dot {
+  border-color: var(--blue);
+  background: var(--blue);
+  box-shadow: inset 0 0 0 2px var(--card);
+}
+
+.exam-opt .eo-body { min-width: 0; }
+.exam-opt .eo-name { font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em; display: block; }
+.exam-opt .eo-meta { font-size: 10.5px; color: var(--mut); display: block; margin-top: 1px; }
+
+.exam-opt.on .eo-meta { color: var(--blue); }
+
+.exam-source {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line-2);
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--mut);
+}
+
+.exam-source a { color: var(--blue); text-decoration: none; border-bottom: 1px dotted currentColor; }
+.exam-source a:hover { text-decoration: underline; }
+
+.exam-notes {
+  margin: 8px 0 0;
+  padding-left: 15px;
+  font-size: 10.5px;
+  line-height: 1.65;
+  color: var(--mut);
+}
+
+.exam-notes li { margin-bottom: 3px; }
 
 /* sonuç */
 .res-score { font-size: 34px; font-weight: 800; letter-spacing: -0.04em; }
@@ -2728,6 +2959,16 @@ textarea:focus, select:focus {
     <p class="lead">
       YTÜ Ses Sanatları Tasarımı 1. Aşama Duyuş Sınavı (baraj 50/100) için canlı entonasyon, akor, 4 ölçülük ezgi ve 2 ölçülük ritim çalışması.
     </p>
+
+    <div class="card">
+      <div class="eyebrow">
+        <span>Sınav Profili</span>
+        <span class="chip" id="examChip">YTÜ</span>
+      </div>
+      <div class="exam-profile" id="examProfile" role="radiogroup" aria-label="Sınav profili"></div>
+      <div class="exam-source" id="examSource"></div>
+      <ul class="exam-notes" id="examNotes"></ul>
+    </div>
 
     <div class="card">
       <div class="eyebrow">
@@ -3880,25 +4121,51 @@ textarea:focus, select:focus {
   }
 
   function genRhythm(isAksak, puan) {
-    // 2 ölçü: Düz (4/4 -> 8 vuruş) veya Aksak (9/8 -> 2+2+2+3)
-    var patterns = isAksak ? [
-      { meter: '9/8 (2+2+2+3)', beats: [1, 0, 1, 0, 1, 0, 1, 0, 0,  1, 0, 1, 0, 1, 0, 1, 1, 0] },
-      { meter: '7/8 (2+2+3)',   beats: [1, 0, 1, 0, 1, 0, 0,  1, 0, 1, 1, 1, 0, 0] },
-      { meter: '5/8 (2+3)',     beats: [1, 0, 1, 0, 0,  1, 1, 1, 0, 0] }
-    ] : [
-      { meter: '4/4 (Düz)', beats: [1, 0, 1, 1, 1, 0, 1, 0,  1, 1, 1, 0, 1, 0, 1, 0] },
-      { meter: '2/4 (Düz)', beats: [1, 0, 1, 1,  1, 1, 1, 0] },
-      { meter: '3/4 (Düz)', beats: [1, 0, 1, 0, 1, 1,  1, 1, 1, 0, 1, 0] }
-    ];
-    var p = pick(patterns);
-    var totalHits = p.beats.filter(function(b) { return b === 1; }).length;
+    var eng = window.EverlRhythm;
+    var exam = currentExam();
+
+    // Sınav profiline göre ölçü sayısı ve zorluk
+    var measures = exam.rhythmMeasures || 2;
+    var level = exam.rhythmLevel || (S.mod === 'sinav' ? 2 : 2);
+
+    var pattern;
+    if (eng && eng.generateRhythm) {
+      pattern = eng.generateRhythm({ aksak: isAksak, measures: measures, level: level });
+    } else {
+      // yedek: eski sabit desenler
+      pattern = {
+        meter: isAksak ? '9/8' : '4/4',
+        meterLabel: isAksak ? '9/8 (2+2+2+3)' : '4/4',
+        slots: isAksak ? 9 : 8,
+        groups: isAksak ? [2, 2, 2, 3] : [2, 2, 2, 2],
+        measures: isAksak
+          ? [[1, 0, 1, 0, 1, 0, 1, 1, 0], [1, 0, 1, 0, 1, 1, 0, 0, 0]]
+          : [[1, 0, 1, 1, 1, 0, 1, 0], [1, 1, 1, 0, 1, 0, 1, 0]],
+        aksak: isAksak,
+        totalOnsets: 0
+      };
+    }
+
+    var totalHits = pattern.measures.reduce(function(sum, m) {
+      return sum + m.filter(function(v) { return v === 1; }).length;
+    }, 0);
+
+    // Deseni ölçü uzunluğuna göre kırp/genişlet (profil değişirse)
+    var label = 'RİTİM';
+    if (isAksak) label = 'RİTİM (AKSAK)';
+    else label = 'RİTİM (DÜZ)';
+
     return {
-      tur: 'ritim', alt: isAksak ? 'aksak' : 'duz', puan: puan,
-      title: isAksak ? '2. RİTİM (AKSAK · 2 ÖLÇÜ)' : '1. RİTİM (DÜZ · 2 ÖLÇÜ)',
-      dir: p.meter + ' ölçüsündeki 2 ölçülük ritmi dinle, ardından el çırparak veya aşağıdaki VUR düğmesiyle tekrar et.',
-      meter: p.meter,
-      beats: p.beats,
-      totalHits: totalHits
+      tur: 'ritim',
+      alt: isAksak ? 'aksak' : 'duz',
+      puan: puan,
+      title: label + ' · ' + measures + ' ÖLÇÜ',
+      dir: pattern.meterLabel + ' ölçüsünde ' + measures + ' ölçülük ritmi dinle; ardından el çırparak veya VUR düğmesiyle tekrar et.',
+      meter: pattern.meterLabel,
+      pattern: pattern,
+      beats: null,
+      totalHits: totalHits,
+      measures: measures
     };
   }
 
@@ -3932,14 +4199,97 @@ textarea:focus, select:focus {
      STAGE 1: STATE & FLOW
      ======================================================== */
   var MODES = [
-    { id: 'sinav', label: 'Tam YTÜ Sınavı', tag: '100p', exam: true },
+    { id: 'sinav', label: 'Tam Sınav', tag: '100p', exam: true },
     { id: 'tek', label: 'Tek Ses', tag: 'Isınma' },
     { id: 'iki', label: 'İki Ses', tag: '2p' },
     { id: 'uc', label: 'Üç Ses', tag: '5p' },
     { id: 'dort', label: 'Dört Ses', tag: '7.5p' },
-    { id: 'ezgi', label: 'Ezgi (4 Ölçü)', tag: '20p' },
-    { id: 'ritim', label: 'Ritim (2 Ölçü)', tag: '10p' }
+    { id: 'ezgi', label: 'Ezgi (4 ölçü)', tag: '20p' },
+    { id: 'ritim', label: 'Ritim', tag: '10p' }
   ];
+
+  /* ---------- sınav profili ---------- */
+  var EXAM_KEY = 'duyus_exam_profile_v1';
+  var EXAM_ID = 'ytu';
+
+  function currentExam() {
+    var eng = window.EverlExams;
+    if (eng && eng.getExam) return eng.getExam(EXAM_ID);
+    return { id: 'ytu', short: 'YTÜ', rhythmMeasures: 2, rhythmQuestions: 2, total: 100 };
+  }
+
+  function loadExamProfile() {
+    try {
+      var saved = localStorage.getItem(EXAM_KEY);
+      if (saved && window.EverlExams && window.EverlExams.EXAMS[saved]) EXAM_ID = saved;
+    } catch (e) {}
+  }
+
+  /* ---------- sınav profili arayüzü ---------- */
+  function renderExamProfile() {
+    var eng = window.EverlExams;
+    var box = E('examProfile');
+    if (!box || !eng) return;
+
+    var exam = currentExam();
+    var chip = E('examChip');
+    if (chip) chip.textContent = exam.short || exam.id;
+
+    var list = eng.examList();
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      var rhythmTxt = e.rhythmQuestions > 0
+        ? (e.rhythmQuestions + ' × ' + e.rhythmMeasures + ' ölçü ritim')
+        : 'ritim yok';
+      html += '<button class="exam-opt' + (e.id === EXAM_ID ? ' on' : '') + '" data-exam="' + attr(e.id) + '" role="radio" aria-checked="' + (e.id === EXAM_ID) + '">' +
+        '<span class="eo-dot"></span>' +
+        '<span class="eo-body">' +
+          '<span class="eo-name">' + escapeHtml(e.short + ' — ' + e.name.replace(/^[^—]*—\s*/, '')) + '</span>' +
+          '<span class="eo-meta">' + escapeHtml(rhythmTxt + ' · ' + (e.total || 100) + ' puan') + '</span>' +
+        '</span>' +
+        '</button>';
+    }
+    box.innerHTML = html;
+
+    box.querySelectorAll('.exam-opt').forEach(function(btn) {
+      btn.onclick = function() { setExamProfile(btn.getAttribute('data-exam')); };
+    });
+
+    var src = E('examSource');
+    if (src) {
+      src.innerHTML = 'Kaynak: ' + escapeHtml(exam.source || '') +
+        (exam.sourceUrl ? ' · <a href="' + attr(exam.sourceUrl) + '" target="_blank" rel="noopener">kılavuz</a>' : '') +
+        (exam.pointsUnverified ? '<br><b>Not:</b> soru başına puan dağılımı kılavuzda yayımlanmamış.' : '');
+
+      var notes = E('examNotes');
+      if (notes) {
+        notes.innerHTML = (exam.notes || []).map(function(n) {
+          return '<li>' + escapeHtml(n) + '</li>';
+        }).join('');
+      }
+    }
+  }
+
+  function setExamProfile(id) {
+    var eng = window.EverlExams;
+    if (!eng || !eng.EXAMS[id]) return;
+    EXAM_ID = id;
+    try { localStorage.setItem(EXAM_KEY, id); } catch (e) {}
+    renderExamProfile();
+
+    var exam = currentExam();
+    // Ritim soruları profil değişince yeniden üretilsin
+    if (S.mod === 'ritim' || S.mod === 'sinav') {
+      modSec(S.mod);
+    }
+    showToast(exam.short + ' profili seçildi · ritim ' +
+      (exam.rhythmQuestions ? exam.rhythmQuestions + ' × ' + exam.rhythmMeasures + ' ölçü' : 'sorulmuyor'), 'ok');
+
+    if (memoryReady && window.everl) {
+      window.everl.remember('Sınav profili: ' + exam.short + ' (' + exam.name + ')', { kind: 'setting' }).catch(function() {});
+    }
+  }
 
   var S = {
     mod: 'sinav',
@@ -4145,13 +4495,32 @@ textarea:focus, select:focus {
       }
       totalDur = S.soru.list.length * beatSec + 0.35;
     } else if (S.soru.tur === 'ritim') {
-      var subSec = (60 / BPM) * 0.5;
-      for (var r = 0; r < S.soru.beats.length; r++) {
-        if (S.soru.beats[r] === 1) {
-          woodblock(now + r * subSec, r === 0 || r === Math.floor(S.soru.beats.length / 2));
+      var eng = window.EverlRhythm;
+      var grid = eng && eng.onsets ? eng.onsets(S.soru.pattern, BPM) : null;
+
+      if (grid) {
+        var beatSec2 = 60 / BPM;
+        // 2 vuruşluk hazırlık (count-in) — sınavda tempo hissi için
+        var countIn = beatSec2 * 2;
+        for (var p = 0; p < 2; p++) {
+          woodblock(now + p * beatSec2, p === 0);
         }
+        var base = now + countIn;
+
+        for (var r = 0; r < grid.length; r++) {
+          var onBeatStart = grid[r].slot === 0;
+          woodblock(base + grid[r].t / 1000, onBeatStart);
+        }
+        totalDur = countIn + (eng.totalDuration(S.soru.pattern, BPM) / 1000) + 0.25;
+      } else {
+        var subSec = (60 / BPM) * 0.5;
+        for (var q = 0; q < S.soru.beats.length; q++) {
+          if (S.soru.beats[q] === 1) {
+            woodblock(now + q * subSec, q === 0);
+          }
+        }
+        totalDur = S.soru.beats.length * subSec + 0.35;
       }
-      totalDur = S.soru.beats.length * subSec + 0.35;
     }
 
     S.timers.push(setTimeout(function() {
@@ -4218,13 +4587,34 @@ textarea:focus, select:focus {
     var ratio = 0;
 
     if (S.soru.tur === 'ritim') {
-      var targetHits = S.soru.totalHits;
-      var diff = Math.abs(S.rhyTaps.length - targetHits);
-      ratio = Math.max(0, 1 - diff / Math.max(1, targetHits));
-      earned = Math.round(S.soru.puan * ratio * 10) / 10;
-      E('stage').innerHTML = ratio >= 0.8
-        ? '<span class="c-ok">Harika ritim! (' + S.rhyTaps.length + '/' + targetHits + ' vuruş · +' + earned + ' puan)</span>'
-        : '<span class="c-warn">' + S.rhyTaps.length + '/' + targetHits + ' vuruş algılandı (+' + earned + ' puan)</span>';
+      var eng = window.EverlRhythm;
+      var rhythmResult = null;
+
+      if (eng && eng.scorePerformance && S.soru.pattern) {
+        // Zamanlama tabanlı puanlama: vuruş sayısı değil, ne zaman vurduğun
+        rhythmResult = eng.scorePerformance(S.soru.pattern, S.rhyTaps, {
+          bpm: BPM,
+          toleranceMs: 130,
+          alignOffset: true
+        });
+        ratio = rhythmResult.ratio;
+        earned = Math.round(S.soru.puan * ratio * 10) / 10;
+      } else {
+        // yedek: eski sayım yöntemi
+        var targetHits = S.soru.totalHits;
+        var diff = Math.abs(S.rhyTaps.length - targetHits);
+        ratio = Math.max(0, 1 - diff / Math.max(1, targetHits));
+        earned = Math.round(S.soru.puan * ratio * 10) / 10;
+      }
+
+      var rhythmCls = ratio >= 0.85 ? 'c-ok' : (ratio >= 0.5 ? 'c-warn' : 'c-bad');
+      var detailTxt = rhythmResult
+        ? (rhythmResult.hits + ' / ' + rhythmResult.expected + ' vuruş · sapma ' + rhythmResult.absDevMs + ' ms')
+        : (S.rhyTaps.length + ' / ' + S.soru.totalHits + ' vuruş');
+      E('stage').innerHTML = '<span class="' + rhythmCls + '">' + detailTxt + ' (+' + earned + ' puan)</span>';
+
+      // Ölçü başına kırılım + pedagojik geri bildirim
+      renderRhythmBox(false, rhythmResult);
     } else {
       // En az 4 frame sürdürülen notaları filtrele
       var stable = S.sungClusters.filter(function(c) { return c.count >= 4; });
@@ -4455,19 +4845,77 @@ textarea:focus, select:focus {
       '</div>';
   }
 
-  function renderRhythmBox(listening) {
+  /**
+   * Ritim gösterimi: ölçüler, vuruş grupları ve alt bölümleme.
+   * @param {boolean} listening dinleme aşamasında mı (VUR düğmesi görünür)
+   * @param {object} [result] değerlendirme sonrası scorePerformance çıktısı
+   */
+  function renderRhythmBox(listening, result) {
     if (!S.soru || S.soru.tur !== 'ritim') return;
-    var symbols = S.soru.beats.map(function(b, idx) {
-      var sep = (idx === Math.floor(S.soru.beats.length / 2)) ? ' | ' : ' ';
-      return (idx > 0 ? sep : '') + (b === 1 ? '●' : '·');
-    }).join('');
-    E('roll').innerHTML =
-      '<div class="rhy-box">' +
-        '<div class="c-mut" style="font-size:12px;font-weight:700">' + S.soru.meter + '</div>' +
-        '<div class="rhy-row">' + symbols + '</div>' +
-        '<div id="rhyTapCount" class="c-mut" style="font-size:13px">' + S.rhyTaps.length + ' / ' + S.soru.totalHits + ' vuruş</div>' +
-        (listening ? '<button class="tap-pad" id="btnTapRhy">&#9995; VUR (El Çırpma / Dokun)</button>' : '') +
+    var eng = window.EverlRhythm;
+    var pattern = S.soru.pattern;
+
+    if (!pattern) {
+      E('roll').innerHTML = '<div class="rhy-box">Desen yüklenemedi.</div>';
+      return;
+    }
+
+    var display = eng && eng.toDisplay ? eng.toDisplay(pattern) : [];
+    var html = '<div class="rhy-box">';
+
+    html += '<div class="rhy-head">' +
+      '<span class="rhy-meter">' + escapeHtml(pattern.meterLabel || S.soru.meter) + '</span>' +
+      '<span class="rhy-measure-count">' + pattern.measures.length + ' ölçü</span>' +
       '</div>';
+
+    html += '<div class="rhy-measures">';
+    for (var mi = 0; mi < display.length; mi++) {
+      var meas = display[mi];
+      var mCls = 'rhy-measure';
+      if (result && result.perMeasure && result.perMeasure[mi] !== undefined) {
+        var r = result.perMeasure[mi];
+        mCls += r >= 0.85 ? ' ok' : (r >= 0.5 ? ' warn' : ' bad');
+      }
+      html += '<div class="' + mCls + '">';
+      html += '<span class="rhy-num">' + (mi + 1) + '</span>';
+      html += '<div class="rhy-beats">';
+      for (var bi = 0; bi < meas.beats.length; bi++) {
+        var beat = meas.beats[bi];
+        html += '<span class="rhy-beat" style="--cells:' + beat.length + '">';
+        for (var ci = 0; ci < beat.length; ci++) {
+          html += '<i class="rhy-cell' + (beat[ci] ? ' on' : '') + (ci > 0 ? ' sub' : '') + '"></i>';
+        }
+        html += '</span>';
+      }
+      html += '</div></div>';
+    }
+    html += '</div>';
+
+    html += '<div class="rhy-status" id="rhyTapCount">' +
+      S.rhyTaps.length + ' / ' + S.soru.totalHits + ' vuruş</div>';
+
+    if (listening) {
+      html += '<button class="tap-pad" id="btnTapRhy" aria-label="Ritmi vur">' +
+        '&#9995; VUR <small>el çırp / dokun</small></button>';
+    }
+
+    if (result) {
+      var fb = eng && eng.feedback ? eng.feedback(result) : '';
+      var cls = result.ratio >= 0.85 ? 'ok' : (result.ratio >= 0.5 ? 'warn' : 'bad');
+      html += '<div class="rhy-feedback ' + cls + '">' + escapeHtml(fb) + '</div>';
+
+      html += '<div class="rhy-per-measure">';
+      for (var pi = 0; pi < result.perMeasure.length; pi++) {
+        var pct = Math.round(result.perMeasure[pi] * 100);
+        var pcls = pct >= 85 ? 'ok' : (pct >= 50 ? 'warn' : 'bad');
+        html += '<span class="rhy-pm ' + pcls + '">' + (pi + 1) + '. ölçü %' + pct + '</span>';
+      }
+      html += '</div>';
+    }
+
+    html += '</div>';
+    E('roll').innerHTML = html;
+
     var tapBtn = E('btnTapRhy');
     if (tapBtn) {
       tapBtn.onpointerdown = function(ev) {
@@ -5735,6 +6183,8 @@ textarea:focus, select:focus {
       if (S.soru && S.soru.tur === 'solfej' && S.asama !== 5) porteCiz(S.soru.list);
     });
 
+    loadExamProfile();
+    renderExamProfile();
     modSec('sinav');
     initStage2();
     initUX();
