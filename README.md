@@ -92,7 +92,7 @@ EverlRhythm.scorePerformance(p, taps, { bpm: 72, toleranceMs: 130 })
 
 ## Sınav profilleri (`everl/data/exams.js`)
 
-Kaynağı ve yılı belirtilmiş beş profil. Uygulama ritim ölçü sayısını,
+Kaynağı ve yılı belirtilmiş üç profil. Uygulama ritim ölçü sayısını,
 soru dağılımını ve toplam puanı buradan alır.
 
 | Profil | Ritim | Kaynak |
@@ -100,15 +100,14 @@ soru dağılımını ve toplam puanı buradan alır.
 | **YTÜ** | 2 × 2 ölçü | YTÜ 2026-27 içerik bilgisi PDF |
 | **YTÜ+** | 2 × 4 ölçü | YTÜ yapısı + akran üniversite standardı |
 | **İTÜ** | 2 × 4 ölçü, tek ses dahil | İTÜ TMDK 2026-27 kabul esasları |
-| **DEÜ** | ritim yok | DEÜ GSF yetenek sınavı sayfası |
-| **MGÜ** | 1 × 4 ölçü | MGÜ 2026-27 kılavuzu |
 
 Önemli bulgu: ritim ölçü sayısı üniversiteye göre değişiyor. YTÜ 2 ölçü,
-MGÜ ve İTÜ 4 ölçü sorar. DEÜ 1. aşamada ritim hiç sormaz — tını ayrıştırma ölçer.
+İTÜ 4 ölçü sorar. YTÜ+ profili sınav günü beklenmedik uzun ritimlere karşı
+dayanıklılık içindir.
 
 ## Mesleki işitme (`everl/audio/timbre.js`)
 
-DEÜ Müzik Teknolojisi 2. aşamasının ölçtüğü beceri: kayıtlı örneklerden
+Müzik teknolojisi yetenek sınavlarının ölçtüğü beceri: kayıtlı örneklerden
 **tını ayrıştırma ve ses karşılaştırma**. Uygulama bunu harici ses dosyası
 kullanmadan, sentezle üretilen A/B çiftleriyle ölçer.
 
@@ -130,13 +129,45 @@ kullanmadan, sentezle üretilen A/B çiftleriyle ölçer.
 - Zayıf alanlar kalıcı hafızaya kavram olarak yazılır.
 
 ```js
-const test = EverlTimbre.buildTest({ blueprint: 'deu', level: 2 })
+const test = EverlTimbre.buildTest({ blueprint: 'exam', level: 2 })
 EverlTimbre.scoreTest(test, answers)   // → { score, bySkill, details }
 EverlTimbre.weakSkills(result)         // → [{ skill, pct }]
 ```
 
 Ses üretimi `everl/audio/timbre-render.js` içinde; soru tanımları saf nesne
 olduğu için Node'da test edilebilir (30 test).
+
+## Ezgi değerlendirmesi (`everl/audio/melody.js`)
+
+4 ölçülük tonal/makamsal ezgi üretimi ve **sıra korumalı** değerlendirme.
+
+Eski değerlendirme iki şeyi ölçmüyordu:
+
+1. **Sıra** — notaları ters sırayla söylesen de tam puan alıyordun.
+2. **Kullanım** — aynı söylenen nota birden fazla hedefe eşleşebiliyordu;
+   tek bir uzun nota, tekrarlı hedeflerin hepsini "tutturuyordu".
+
+Yeni motor **dinamik programlama (DP)** ile monoton hizalama yapar: her hedef
+nota en fazla bir söylenen notayla eşleşir ve eşleşmeler zaman sırasını bozamaz.
+
+| Senaryo | Eski | Yeni |
+| --- | --- | --- |
+| Doğru sırayla | 1.00 | **1.00** |
+| Ters sırayla | 1.00 | **0.27** |
+| Tek nota (8 hedef) | 8/8 | **1/8** |
+
+- **Perde** (cent) ve **ritim** (ms) ayrı ayrı puanlanır.
+- **Ölçü başına kırılım** (YTÜ resmî kuralı).
+- Global zaman kayması telafisi (sistematik tepki gecikmesini düşer).
+- Fazla nota ve yanlış sıra cezası.
+
+```js
+const m = EverlMelody.generateMelody({ scale: 'hicaz', measures: 4, bpm: 72 })
+const cl = EverlMelody.clusterFrames(sungFrames)
+EverlMelody.scoreMelody(m, cl)   // → { ratio, pitchRatio, rhythmRatio, perMeasure, ... }
+```
+
+Diziler: majör, hicaz, uşşak, doğal minör. 50 test.
 
 ## Teknoloji
 

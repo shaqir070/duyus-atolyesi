@@ -25,3 +25,6 @@ npm-debug.log*
 # yedekler
 *.bak
 *.bak-*
+
+# yerel dev sunucu logu
+dev.log

@@ -86,6 +86,8 @@ export async function facts() {
 
 /* ==================== OLAY GÜNLÜĞÜ ==================== */
 
+const MAX_EPISODES = 500;
+
 /**
  * @param {string} text
  * @param {{ kind?: string, meta?: object }} [opts]
@@ -98,7 +100,31 @@ export async function remember(text, opts = {}) {
     meta: opts.meta || null
   };
   const id = await store.put('episodes', episode);
+  await pruneEpisodes();
   return { id, ...episode };
+}
+
+/**
+ * Günlük büyümeyi sınırla: en eski kayıtları at.
+ * @param {number} [max]
+ */
+export async function pruneEpisodes(max = MAX_EPISODES) {
+  const total = await store.count('episodes');
+  if (total <= max) return { pruned: 0, total };
+
+  const rows = await store.all('episodes');
+  rows.sort((a, b) => (a.t || 0) - (b.t || 0));
+  const excess = total - max;
+  let pruned = 0;
+  for (let i = 0; i < excess; i++) {
+    try {
+      await store.del('episodes', rows[i].id);
+      pruned++;
+    } catch {
+      /* yoksay */
+    }
+  }
+  return { pruned, total: total - pruned };
 }
 
 export async function episodes({ limit = 50, kind = null } = {}) {

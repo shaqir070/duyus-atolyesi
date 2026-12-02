@@ -7638,9 +7638,15 @@ textarea:focus, select:focus {
       .then(function() {
         init();
         wireMemoryCard();
-        // İlk açılışta mevcut durumu kaydet ve sürümü olgu olarak yaz
+        // Sürüm bilgisini olgu olarak yaz; açılış günlüğü günde bir kez
         everl.learn('app.lastSession', new Date().toISOString(), { conf: 0.9, source: 'boot' });
-        everl.remember('Uygulama açıldı', { kind: 'session' });
+        var today = new Date().toISOString().slice(0, 10);
+        everl.recall('app.lastOpenDay').then(function(prev) {
+          if (prev !== today) {
+            everl.learn('app.lastOpenDay', today, { conf: 0.9 }).catch(function() {});
+            everl.remember('Uygulama açıldı', { kind: 'session' }).catch(function() {});
+          }
+        }).catch(function() {});
         everl.persistApp({ immediate: true });
         renderMemoryCard();
       });
