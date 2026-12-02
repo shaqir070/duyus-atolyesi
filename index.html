@@ -4250,9 +4250,15 @@ th {
 
     // Service worker: yalnızca güvenli bağlamda (https / localhost)
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      window.addEventListener('load', function() {
+      var registerSW = function() {
         navigator.serviceWorker.register('./sw.js').catch(function() {});
-      });
+      };
+      // 'load' çoktan geçmiş olabilir (uygulama asenkron başlıyor)
+      if (document.readyState === 'complete') {
+        registerSW();
+      } else {
+        window.addEventListener('load', registerSW, { once: true });
+      }
     }
   }
 
