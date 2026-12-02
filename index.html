@@ -1622,8 +1622,36 @@ body {
   background: var(--glass);
   border-bottom: 1px solid var(--line);
   padding: calc(11px + env(safe-area-inset-top)) 22px 11px;
-  gap: 14px;
+  gap: 12px 16px;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 24px -18px rgba(13, 21, 38, 0.35);
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+
+.brand { flex: 0 0 auto; min-width: 0; }
+.brand-text { min-width: 0; }
+.brand-text b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+
+.stage-switch { flex: 0 0 auto; }
+
+.top-actions {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+@media (max-width: 900px) {
+  .topbar { padding-left: 14px; padding-right: 14px; gap: 8px; }
+  .brand-text b { font-size: 13.5px; }
+  .brand-text span { font-size: 9.5px; }
+  .stage-switch { order: 3; width: 100%; }
+  .stage-btn { flex: 1; justify-content: center; font-size: 12px; padding: 7px 8px; }
+  .top-actions { margin-left: 0; }
+}
+
+@media (max-width: 560px) {
+  .brand-text span { display: none; }
+  .shortcuts { display: none !important; }
+  #btnRefA4, #btnGuide { display: none; }
 }
 
 [data-theme="dark"] .topbar {
