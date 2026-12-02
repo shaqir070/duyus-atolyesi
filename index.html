@@ -2844,6 +2844,104 @@ textarea:focus, select:focus {
 
 .ear-last b { color: var(--ink-2); }
 
+/* --- ezgi kırılımı --- */
+.mel-box {
+  margin-top: 14px;
+  padding: 13px 14px;
+  border-radius: var(--r-md);
+  background: var(--card-2);
+  border: 1px solid var(--line);
+}
+
+.mel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+
+.mel-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.mel-meta {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+
+.mel-dims {
+  display: flex;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+
+.mel-dim {
+  flex: 1;
+  text-align: center;
+  padding: 7px 6px;
+  border-radius: var(--r-sm);
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+
+.mel-dim b {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mel-measures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.mel-m {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+
+.mel-m b { font-weight: 800; }
+.mel-m.ok { border-color: var(--ok-border); background: var(--ok-soft); color: var(--ok); }
+.mel-m.warn { border-color: var(--warn-border); background: var(--warn-soft); color: var(--warn); }
+.mel-m.bad { border-color: var(--bad-border); background: var(--bad-soft); color: var(--bad); }
+
+.mel-feedback {
+  padding: 9px 11px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  line-height: 1.6;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-2);
+}
+
+.mel-feedback.ok { border-color: var(--ok-border); background: var(--ok-soft); color: var(--ok); }
+.mel-feedback.warn { border-color: var(--warn-border); background: var(--warn-soft); color: var(--warn); }
+.mel-feedback.bad { border-color: var(--bad-border); background: var(--bad-soft); color: var(--bad); }
+
 /* sonuç */
 .res-score { font-size: 34px; font-weight: 800; letter-spacing: -0.04em; }
 
@@ -3242,8 +3340,8 @@ textarea:focus, select:focus {
         <span class="chip" id="earChip">tını</span>
       </div>
       <p class="hint">
-        Tını ayrıştırma ve ses karşılaştırma. DEÜ Müzik Teknolojisi 2. aşaması
-        bu beceriyi ölçer: parlaklık, bas, yankı, dinamik, distorsiyon, stereo, gürültü.
+        Tını ayrıştırma ve ses karşılaştırma. Parlaklık, bas, yankı, dinamik,
+        distorsiyon, stereo, gürültü, ayrıştırma ve maskeleme becerilerini ölçer.
       </p>
       <button class="btn go wide" id="earStart">Mesleki işitme testi başlat</button>
       <div class="ear-last" id="earLast"></div>
@@ -4429,26 +4527,45 @@ textarea:focus, select:focus {
   }
 
   function genMelody(isMakam, puan) {
-    // 4 ölçü, her ölçüde 2-3 nota (toplam 8 nota)
-    var scale = isMakam
-      ? [0, 1, 4, 5, 7, 8, 10, 12] // Hicaz benzeri
-      : [0, 2, 4, 5, 7, 9, 11, 12]; // Majör
-    var root = isMakam ? 57 : 60; // La3 veya Do4
-    var idx = 0;
-    var list = [];
-    for (var m = 0; m < 4; m++) {
-      for (var k = 0; k < 2; k++) {
-        var step = (m === 0 && k === 0) ? 0 : (m === 3 && k === 1) ? 0 : Math.max(0, Math.min(scale.length - 1, idx + pick([-2, -1, 1, 2])));
-        idx = step;
-        list.push({ midi: root + scale[idx], dur: 1, measure: m + 1 });
+    var eng = window.EverlMelody;
+    var exam = currentExam();
+    var measures = exam.ezgiMeasures || 4;
+
+    var melody;
+    if (eng && eng.generateMelody) {
+      melody = eng.generateMelody({
+        scale: isMakam ? 'hicaz' : 'major',
+        measures: measures,
+        perMeasure: 2,
+        bpm: BPM,
+        beatsPerMeasure: 4,
+        level: 2
+      });
+    } else {
+      // yedek: eski basit üreteç
+      var scale = isMakam ? [0, 1, 4, 5, 7, 8, 10, 12] : [0, 2, 4, 5, 7, 9, 11, 12];
+      var root = isMakam ? 57 : 60;
+      var idx = 0;
+      var notes = [];
+      for (var m = 0; m < measures; m++) {
+        for (var k = 0; k < 2; k++) {
+          var step = (m === 0 && k === 0) ? 0 : (m === measures - 1 && k === 1) ? 0 : Math.max(0, Math.min(scale.length - 1, idx + pick([-2, -1, 1, 2])));
+          idx = step;
+          notes.push({ midi: root + scale[idx], deg: idx, measure: m, beat: k, t: (m * 4 + k * 2) * (60000 / BPM), dur: (60000 / BPM) * 2 * 0.66 });
+        }
       }
+      melody = { scale: isMakam ? 'hicaz' : 'major', scaleName: isMakam ? 'Hicaz' : 'Majör', measures: measures, notes: notes, totalNotes: notes.length, bpm: BPM };
     }
+
     return {
-      tur: 'solfej', alt: isMakam ? 'makam' : 'tonal', puan: puan,
-      title: isMakam ? '2. EZGİ (MAKAMSAL · 4 ÖLÇÜ)' : '1. EZGİ (TONAL · 4 ÖLÇÜ)',
-      dir: '4 ölçülük ezgiyi dinle, ardından aynı tempo ve entonasyonla "na" hecesiyle tekrar et.',
-      notes: list.map(function(x) { return x.midi; }),
-      list: list
+      tur: 'solfej',
+      alt: isMakam ? 'makam' : 'tonal',
+      puan: puan,
+      title: (isMakam ? 'EZGİ (MAKAMSAL)' : 'EZGİ (TONAL)') + ' · ' + measures + ' ÖLÇÜ',
+      dir: measures + ' ölçülük ezgiyi dinle; ardından aynı tempo ve entonasyonla "na" hecesiyle tekrar et.',
+      notes: melody.notes.map(function (x) { return x.midi; }),
+      melody: melody,
+      list: melody.notes.map(function (x) { return { midi: x.midi, dur: 1, measure: x.measure + 1 }; })
     };
   }
 
@@ -4638,6 +4755,7 @@ textarea:focus, select:focus {
     sungNotes: [],
     rhyTaps: [],
     rhyStartMs: 0,
+    sungStartMs: 0,
     timers: []
   };
 
@@ -4821,11 +4939,30 @@ textarea:focus, select:focus {
       }
       totalDur = S.soru.notes.length === 1 ? 1.55 : 1.75;
     } else if (S.soru.tur === 'solfej') {
-      var beatSec = 60 / BPM;
-      for (var k = 0; k < S.soru.list.length; k++) {
-        piano(S.soru.list[k].midi, now + k * beatSec, beatSec * 0.9, 0.34);
+      // Ezgi: notalar gerçek zamanlamasıyla çalınır (melody.notes[].t ms cinsinden)
+      var mel = S.soru.melody;
+      if (mel && mel.notes) {
+        var beatMs = 60000 / BPM;
+        var countInBeats = 2;
+        var base2 = now + countInBeats * (beatMs / 1000);
+
+        for (var p2 = 0; p2 < countInBeats; p2++) {
+          woodblock(now + p2 * (beatMs / 1000), p2 === 0);
+        }
+
+        for (var k2 = 0; k2 < mel.notes.length; k2++) {
+          var n2 = mel.notes[k2];
+          piano(n2.midi, base2 + n2.t / 1000, (n2.dur / 1000) * 0.95, 0.34);
+        }
+        var lastN = mel.notes[mel.notes.length - 1];
+        totalDur = countInBeats * (beatMs / 1000) + (lastN.t + lastN.dur) / 1000 + 0.4;
+      } else {
+        var beatSec = 60 / BPM;
+        for (var k = 0; k < S.soru.list.length; k++) {
+          piano(S.soru.list[k].midi, now + k * beatSec, beatSec * 0.9, 0.34);
+        }
+        totalDur = S.soru.list.length * beatSec + 0.35;
       }
-      totalDur = S.soru.list.length * beatSec + 0.35;
     } else if (S.soru.tur === 'ritim') {
       var eng = window.EverlRhythm;
       var grid = eng && eng.onsets ? eng.onsets(S.soru.pattern, BPM) : null;
@@ -4864,6 +5001,7 @@ textarea:focus, select:focus {
     S.asama = 2;
     MIC_LOCKED = false;
     S.rhyStartMs = performance.now();
+    S.sungStartMs = performance.now();
     var listenMs = S.soru.tur === 'solfej' ? 7500 : (S.soru.tur === 'ritim' ? 6000 : (S.soru.alt === 'tek' ? 4200 : 5200));
     if (S.soru.tur === 'ritim') {
       E('stage').textContent = 'Şimdi el çırparak veya VUR düğmesine basarak ritmi tekrar et!';
@@ -4889,18 +5027,23 @@ textarea:focus, select:focus {
   }
 
   /* Pitch clustering while singing */
+  /**
+   * Söylerken perde karelerini topla.
+   * Kümeler başlangıç/bitiş zamanı tutar: melodi puanlaması ritmi de ölçebilsin.
+   */
   function collectSungPitch(mf, nearest, cents, nowMs) {
     var cl = S.sungClusters;
+    var relMs = nowMs - S.sungStartMs;
     if (!cl.length || Math.abs(cl[cl.length - 1].midi - nearest) >= 1 || (nowMs - cl[cl.length - 1].lastMs) > 260) {
-      cl.push({ midi: nearest, sumCents: cents, count: 1, lastMs: nowMs });
+      cl.push({ midi: nearest, sumCents: cents, count: 1, startMs: relMs, endMs: relMs, lastMs: nowMs });
     } else {
       var last = cl[cl.length - 1];
       last.sumCents += cents;
       last.count++;
       last.lastMs = nowMs;
+      last.endMs = relMs;
     }
   }
-
   function recordRhythmTap() {
     if (S.asama !== 2 || !S.soru || S.soru.tur !== 'ritim') return;
     S.rhyTaps.push(performance.now() - S.rhyStartMs);
@@ -4953,42 +5096,61 @@ textarea:focus, select:focus {
       S.sungNotes = stable.map(function(c) { return c.midi; });
       if (S.sungNotes.length) E('btnPlaySung').style.display = 'inline-flex';
 
-      var targets = S.soru.notes;
-      var matchedCount = 0;
-      var details = [];
+      // Ezgi değerlendirmesi: sıra + kullanım + ölçü başına
+      var engM = window.EverlMelody;
+      var clusters = stable.map(function (c) {
+        return {
+          midi: c.midi,
+          startMs: c.startMs || 0,
+          endMs: c.endMs || 0,
+          cents: Math.round(c.sumCents / c.count),
+          frames: c.count
+        };
+      });
 
-      for (var i = 0; i < targets.length; i++) {
-        var tMidi = targets[i];
-        var best = null;
-        for (var j = 0; j < stable.length; j++) {
-          var s = stable[j];
-          // Oktav bağımsız yarım ses farkı
-          var semiDiff = Math.abs((s.midi - tMidi) % 12);
-          if (semiDiff > 6) semiDiff = 12 - semiDiff;
-          var avgCent = Math.round(s.sumCents / s.count);
-          if (semiDiff === 0 && Math.abs(avgCent) <= ACCEPT_CENTS) {
-            best = { ok: true, cents: avgCent, sung: s.midi };
-            break;
+      var melodyResult = null;
+      if (engM && engM.scoreMelody && S.soru.melody) {
+        var filtered = clusters.filter(function (c) { return c.frames >= 4; });
+        melodyResult = engM.scoreMelody(S.soru.melody, filtered, {
+          centsTolerance: ACCEPT_CENTS,
+          timingTolerance: 220,
+          alignOffset: true
+        });
+        ratio = melodyResult.ratio;
+        earned = Math.round(S.soru.puan * ratio * 10) / 10;
+      } else {
+        // yedek: basit sayım
+        var matchedCount = 0;
+        for (var i0 = 0; i0 < S.soru.notes.length; i0++) {
+          for (var j0 = 0; j0 < clusters.length; j0++) {
+            if (clusters[j0].midi === S.soru.notes[i0]) { matchedCount++; break; }
           }
         }
-        if (best) {
-          matchedCount++;
-          details.push({ midi: tMidi, status: 'ok', cents: best.cents });
-        } else {
-          details.push({ midi: tMidi, status: 'no', cents: null });
-        }
+        ratio = matchedCount / Math.max(1, S.soru.notes.length);
+        earned = Math.round(S.soru.puan * ratio * 10) / 10;
       }
 
-      ratio = matchedCount / targets.length;
-      earned = Math.round(S.soru.puan * ratio * 10) / 10;
+      var details = [];
+      if (melodyResult) {
+        details = melodyResult.details.map(function (d) {
+          return { midi: S.soru.notes[d.i], status: d.ok ? 'ok' : 'no', cents: d.cents };
+        });
+      } else {
+        details = S.soru.notes.map(function (n) {
+          return { midi: n, status: 'no', cents: null };
+        });
+      }
       cevapGoster(details, earned);
 
-      if (ratio >= 0.99) {
-        E('stage').innerHTML = '<span class="c-ok">Tam isabet! (±50 cent kabul bandında · +' + earned + ' puan)</span>';
-      } else if (ratio >= 0.5) {
-        E('stage').innerHTML = '<span class="c-warn">' + matchedCount + ' / ' + targets.length + ' nota doğru (+' + earned + ' puan)</span>';
-      } else {
-        E('stage').innerHTML = '<span class="c-bad">' + matchedCount + ' / ' + targets.length + ' nota doğru (+' + earned + ' puan)</span>';
+      var melCls = ratio >= 0.85 ? 'c-ok' : (ratio >= 0.5 ? 'c-warn' : 'c-bad');
+      var melDetail = melodyResult
+        ? (melodyResult.matched + ' / ' + melodyResult.expected + ' nota doğru · perde ' +
+           melodyResult.meanAbsCents + ' cent · ritim ' + melodyResult.meanDevMs + ' ms')
+        : (details.filter(function (d) { return d.status === 'ok'; }).length + ' / ' + S.soru.notes.length + ' nota doğru');
+      E('stage').innerHTML = '<span class="' + melCls + '">' + melDetail + ' (+' + earned + ' puan)</span>';
+
+      if (melodyResult) {
+        renderMelodyBreakdown(melodyResult);
       }
     }
 
@@ -7022,8 +7184,8 @@ textarea:focus, select:focus {
   }
 
   function earBlueprint() {
-    // DEÜ profili seçiliyse DEÜ planı, değilse genel antrenman
-    return EXAM_ID === 'deu' ? 'deu' : 'general';
+    // Kapsamlı antrenman: tüm beceri alanlarından eşit ağırlık
+    return 'general';
   }
 
   function startEarTest() {
@@ -7313,6 +7475,41 @@ textarea:focus, select:focus {
     }
 
     renderEarLast();
+  }
+
+  function renderMelodyBreakdown(result) {
+    var box = E('roll');
+    if (!box) return;
+    var eng = window.EverlMelody;
+    var bd = eng && eng.measureBreakdown && S.soru.melody
+      ? eng.measureBreakdown(result, S.soru.melody)
+      : [];
+
+    var html = '<div class="mel-box">';
+    html += '<div class="mel-head">' +
+      '<span class="mel-label">' + escapeHtml(S.soru.melody ? S.soru.melody.scaleName : 'Ezgi') + '</span>' +
+      '<span class="mel-meta">' + result.matched + '/' + result.expected + ' nota</span>' +
+      '</div>';
+
+    html += '<div class="mel-dims">' +
+      '<span class="mel-dim"><b>' + Math.round(result.pitchRatio * 100) + '%</b> perde</span>' +
+      '<span class="mel-dim"><b>' + Math.round(result.rhythmRatio * 100) + '%</b> ritim</span>' +
+      '</div>';
+
+    html += '<div class="mel-measures">';
+    for (var i = 0; i < bd.length; i++) {
+      var m = bd[i];
+      var cls = m.pct >= 85 ? 'ok' : (m.pct >= 50 ? 'warn' : 'bad');
+      html += '<span class="mel-m ' + cls + '">' + m.measure + '. ölçü <b>%' + m.pct + '</b></span>';
+    }
+    html += '</div>';
+
+    var fb = eng && eng.feedback ? eng.feedback(result) : '';
+    var fbCls = result.ratio >= 0.85 ? 'ok' : (result.ratio >= 0.5 ? 'warn' : 'bad');
+    html += '<div class="mel-feedback ' + fbCls + '">' + escapeHtml(fb) + '</div>';
+    html += '</div>';
+
+    box.innerHTML = html;
   }
 
   /* ========================================================

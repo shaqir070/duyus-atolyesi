@@ -9,9 +9,7 @@
  *
  * Resmî sınav verileri (2026-2027 kılavuzları):
  *   YTÜ SSTP  : 2 ritim × 2 ölçü, ölçü başına 5 puan (toplam 20/100)
- *   MGÜ       : ritim tekrarı 4 ölçü
  *   İTÜ TMDK  : 2 ritim sorusu = 20 puan (melodi+ritim 20)
- *   DEÜ       : 1. aşamada ritim yok (tını ayrıştırma ayrı aşama)
  */
 
 /* ==================================================================

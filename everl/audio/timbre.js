@@ -2,8 +2,8 @@
  * everl/audio/timbre.js
  * Mesleki işitme: tını ayrıştırma ve ses karşılaştırma.
  *
- * DEÜ Müzik Teknolojisi 2. aşaması "kaydedilmiş örneklerden yola çıkılarak
- * adayın tını ayrıştırma ve ses karşılaştırma becerisi ölçülür" der.
+ * Müzik teknolojisi yetenek sınavlarının ölçtüğü "kaydedilmiş örneklerden
+ * yola çıkılarak tını ayrıştırma ve ses karşılaştırma" becerisi.
  * Bu modül o beceriyi harici ses dosyası olmadan ÖLÇER: her soru, iki sentetik
  * ses örneği üretir ve aralarındaki tek bir akustik farkı duymayı ister.
  *
@@ -155,10 +155,10 @@ function rand(min, max) {
   return min + Math.random() * (max - min);
 }
 
-/** Soru bankası: her tip için kaç soru, hangi zorluk dağılımı */
+/** Soru bankası: her tip için kaç soru */
 export const BLUEPRINT = {
-  // DEÜ ağırlıklı: tını ayrıştırma + karşılaştırma
-  deu: [
+  // sınav odaklı: tını ayrıştırma + karşılaştırma ağırlıklı
+  exam: [
     { type: 'brightness', count: 2 },
     { type: 'lowEnd', count: 2 },
     { type: 'reverb', count: 2 },
@@ -169,7 +169,7 @@ export const BLUEPRINT = {
     { type: 'separation', count: 2 },
     { type: 'masking', count: 2 }
   ],
-  // genel müzik teknolojisi antrenmanı
+  // kapsamlı antrenman
   general: [
     { type: 'brightness', count: 2 },
     { type: 'lowEnd', count: 2 },

@@ -138,8 +138,8 @@ console.log('\n[zorluk etkisi]')
 
 console.log('\n[test üretimi]')
 {
-  const t = buildTest({ blueprint: 'deu', level: 2 })
-  ok('DEÜ planı 14 soru üretir', t.length === 14, `${t.length}`)
+  const t = buildTest({ blueprint: 'exam', level: 2 })
+  ok('sınav planı 14 soru üretir', t.length === 14, `${t.length}`)
 
   const g = buildTest({ blueprint: 'general', level: 2 })
   ok('genel plan 18 soru üretir', g.length === 18, `${g.length}`)
@@ -156,14 +156,14 @@ console.log('\n[test üretimi]')
   }
   ok('tüm sorular geçerli yapıda', valid)
 
-  // DEÜ planında tını ayrıştırma var mı
+  // sınav planında tını ayrıştırma var mı
   const sepCount = t.filter(q => q.skill === 'separation').length
-  ok('DEÜ planında ayrıştırma soruları var', sepCount >= 4, `${sepCount}`)
+  ok('sınav planında ayrıştırma soruları var', sepCount >= 4, `${sepCount}`)
 }
 
 console.log('\n[puanlama]')
 {
-  const t = buildTest({ blueprint: 'deu', level: 1 })
+  const t = buildTest({ blueprint: 'exam', level: 1 })
 
   // Hepsi doğru
   const allRight = {}

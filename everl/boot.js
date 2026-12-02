@@ -7,6 +7,7 @@ import * as pitch from './audio/pitch.js';
 import * as rhythm from './audio/rhythm.js';
 import * as timbre from './audio/timbre.js';
 import * as timbreRender from './audio/timbre-render.js';
+import * as melody from './audio/melody.js';
 import * as exams from './data/exams.js';
 
 window.everl = everl;
@@ -14,6 +15,7 @@ window.EverlPitch = pitch;
 window.EverlRhythm = rhythm;
 window.EverlTimbre = timbre;
 window.EverlTimbreRender = timbreRender;
+window.EverlMelody = melody;
 window.EverlExams = exams;
 
 everl.ready
