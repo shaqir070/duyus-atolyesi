@@ -1,0 +1,4307 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Duyuş Atölyesi">
+<meta name="theme-color" content="#ffffff">
+<title>Duyuş &amp; Müzik Teknolojileri Atölyesi · YTÜ SSTP Hazırlık</title>
+<style>
+:root {
+  --bg: #f3f6fb;
+  --card: #ffffff;
+  --ink: #0f172a;
+  --mut: #64748b;
+  --line: #e2e8f0;
+  --blue: #1d4ed8;
+  --blue2: #3b82f6;
+  --blue-soft: #eff6ff;
+  --blue-border: #bfdbfe;
+  --ok: #15803d;
+  --ok-soft: #f0fdf4;
+  --ok-border: #bbf7d0;
+  --bad: #dc2626;
+  --bad-soft: #fef2f2;
+  --bad-border: #fecaca;
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --warn-border: #fde68a;
+  --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+button, .wk, .bk, .fc-card { touch-action: manipulation; }
+
+body {
+  margin: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========================
+   PIANO KEYBOARD (GRAND PIANO)
+   ======================== */
+.kbd {
+  position: relative;
+  height: 136px;
+  margin: 12px 0 6px;
+  user-select: none;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #0f172a;
+  border: 2px solid #1e293b;
+  border-top: 8px solid #0f172a;
+  box-shadow: inset 0 4px 0 #881337, 0 8px 20px rgba(15, 23, 42, 0.14);
+}
+
+.wk {
+  position: absolute;
+  top: 4px;
+  height: 124px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 85%, #e2e8f0 100%);
+  border: 1px solid #cbd5e1;
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  cursor: pointer;
+  transition: background 0.06s, transform 0.06s;
+  box-shadow: inset 0 -3px 4px rgba(15, 23, 42, 0.06);
+}
+
+.wk:hover { background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%); }
+
+.bk {
+  position: absolute;
+  top: 4px;
+  height: 78px;
+  background: linear-gradient(180deg, #334155 0%, #0f172a 72%, #020617 100%);
+  border: 1px solid #020617;
+  border-top: none;
+  border-radius: 0 0 5px 5px;
+  z-index: 2;
+  cursor: pointer;
+  transition: background 0.06s, transform 0.06s;
+  box-shadow: 0 4px 6px rgba(2, 6, 23, 0.45), inset 0 -3px 2px rgba(255, 255, 255, 0.08);
+}
+
+.bk:hover { background: linear-gradient(180deg, #475569 0%, #1e293b 100%); }
+
+.wk span, .bk span {
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--mut);
+  pointer-events: none;
+}
+
+.bk span { color: #94a3b8; font-size: 8.5px; }
+
+.wk.hit {
+  background: linear-gradient(180deg, #dbeafe 0%, #93c5fd 100%);
+  border-color: var(--blue2);
+  transform: translateY(1px);
+}
+.bk.hit {
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  transform: translateY(1px);
+}
+.wk.said {
+  background: linear-gradient(180deg, #dcfce7 0%, #86efac 100%);
+  border-color: var(--ok);
+}
+.bk.said {
+  background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+}
+
+/* ========================
+   TOPBAR
+   ======================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  padding: calc(10px + env(safe-area-inset-top)) 22px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
+}
+
+.brand-text b {
+  display: block;
+  font-size: 15.5px;
+  letter-spacing: -0.2px;
+}
+
+.brand-text span {
+  display: block;
+  font-size: 11px;
+  color: var(--mut);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.stage-switch {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.stage-btn {
+  border: none;
+  background: transparent;
+  color: var(--mut);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 13px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stage-btn:hover { color: var(--ink); }
+
+.stage-btn.on {
+  background: var(--card);
+  color: var(--blue);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.stage-btn em {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.shortcuts {
+  display: flex;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--mut);
+  margin-right: 4px;
+}
+
+@media (max-width: 1080px) {
+  .shortcuts { display: none !important; }
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--ink);
+}
+
+/* ========================
+   LAYOUT & CARDS
+   ======================== */
+.wrap {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 22px 24px 28px;
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 920px) {
+  .wrap {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+}
+
+.hero-title {
+  font-size: 32px;
+  line-height: 1.12;
+  margin: 2px 0 8px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.hero-title span {
+  color: var(--blue);
+  display: block;
+}
+
+.lead {
+  color: var(--mut);
+  font-size: 13.5px;
+  margin: 0 0 16px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.card + .card { margin-top: 14px; }
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.hint {
+  color: var(--mut);
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.dot.on {
+  background: var(--ok);
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.16);
+}
+
+/* ========================
+   BUTTONS & CHIPS
+   ======================== */
+.btn {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--blue2);
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn.wide { width: 100%; }
+
+.btn.sm {
+  padding: 7px 11px;
+  font-size: 12.5px;
+  border-radius: 9px;
+}
+
+.btn.go {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.btn.go:hover:not(:disabled) {
+  background: #1e40af;
+  border-color: #1e40af;
+  color: #fff;
+}
+
+.btn.ghost {
+  background: var(--bg);
+  border-color: var(--line);
+}
+
+.btn.danger {
+  background: var(--bad-soft);
+  border-color: var(--bad-border);
+  color: var(--bad);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--blue);
+  border: 1px solid var(--blue-border);
+  background: var(--blue-soft);
+  border-radius: 99px;
+  padding: 3px 10px;
+}
+
+.chip.ok { color: var(--ok); border-color: var(--ok-border); background: var(--ok-soft); }
+.chip.bad { color: var(--bad); border-color: var(--bad-border); background: var(--bad-soft); }
+.chip.warn { color: var(--warn); border-color: var(--warn-border); background: var(--warn-soft); }
+
+.c-ok { color: var(--ok); }
+.c-bad { color: var(--bad); }
+.c-warn { color: var(--warn); }
+.c-mut { color: var(--mut); }
+
+/* ========================
+   VU METER & SETTINGS
+   ======================== */
+.vu-wrap {
+  height: 7px;
+  background: var(--bg);
+  border-radius: 99px;
+  overflow: hidden;
+  margin: 10px 0 8px;
+  border: 1px solid var(--line);
+}
+
+.vu-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #22c55e 0%, #eab308 75%, #ef4444 100%);
+  transition: width 0.05s linear;
+}
+
+.priv {
+  font-size: 11.5px;
+  color: var(--mut);
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+
+.set-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  margin: 9px 0;
+}
+
+.set-row input[type="range"] {
+  width: 115px;
+  accent-color: var(--blue);
+}
+
+.set-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.hist-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+/* ========================
+   TABS & STEPPER
+   ======================== */
+.tabs {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.tab {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  transition: all 0.15s ease;
+}
+
+.tab span {
+  font-size: 10.5px;
+  color: var(--mut);
+  font-weight: 700;
+}
+
+.tab:hover { border-color: var(--blue2); color: var(--blue); }
+
+.tab.on {
+  background: var(--blue-soft);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.tab.on span { color: var(--blue); }
+
+.tab.exam-tab.on {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.tab.exam-tab.on span { color: #bfdbfe; }
+
+.qhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+
+.qhead b { color: var(--blue); font-size: 13.5px; }
+
+.prog {
+  height: 5px;
+  background: var(--bg);
+  border-radius: 99px;
+  overflow: hidden;
+  margin: 9px 0 12px;
+}
+
+.prog i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue) 0%, var(--blue2) 100%);
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+.stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+.step-pill {
+  min-width: 26px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--mut);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.step-pill.cur { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+.step-pill.ok { border-color: var(--ok-border); background: var(--ok-soft); color: var(--ok); }
+.step-pill.warn { border-color: var(--warn-border); background: var(--warn-soft); color: var(--warn); }
+.step-pill.bad { border-color: var(--bad-border); background: var(--bad-soft); color: var(--bad); }
+
+/* ========================
+   STAGE 1 EXAM AREA
+   ======================== */
+.meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--mut);
+}
+
+.meta-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.phase-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: var(--bg);
+  color: var(--mut);
+  border: 1px solid var(--line);
+}
+
+.phase-pill.play { background: var(--blue-soft); color: var(--blue); border-color: var(--blue-border); }
+.phase-pill.listen { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }
+.phase-pill.eval { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
+
+.big {
+  text-align: center;
+  margin: 16px 0 8px;
+}
+
+.big h2 {
+  font-size: 24px;
+  margin: 0 0 4px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.big p {
+  margin: 0;
+  color: var(--mut);
+  font-size: 14px;
+}
+
+.stage {
+  text-align: center;
+  font-size: 16px;
+  min-height: 36px;
+  margin: 12px 0 8px;
+  font-weight: 700;
+}
+
+.auto-bar-wrap {
+  height: 4px;
+  background: var(--bg);
+  border-radius: 99px;
+  overflow: hidden;
+  margin: 0 auto 12px;
+  max-width: 320px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.auto-bar-wrap.show { opacity: 1; }
+
+.auto-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--blue);
+}
+
+.notes {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 10px 0 14px;
+}
+
+.nchip {
+  border: 1.5px solid var(--line);
+  border-radius: 11px;
+  padding: 7px 12px;
+  min-width: 72px;
+  text-align: center;
+  background: #fff;
+}
+
+.nchip b { display: block; font-size: 16px; }
+.nchip small { display: block; font-size: 11px; color: var(--mut); }
+.nchip.ok { border-color: var(--ok-border); background: var(--ok-soft); }
+.nchip.warn { border-color: var(--warn-border); background: var(--warn-soft); }
+.nchip.no { border-color: var(--bad-border); background: var(--bad-soft); }
+
+/* ========================
+   WIDE -100c / +100c TUNER (±50c ACCEPTANCE BAND)
+   ======================== */
+.tuner-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--mut);
+  margin-top: 14px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tuner-live {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.meter {
+  position: relative;
+  height: 36px;
+  background: var(--bad-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 6px 0 4px;
+  overflow: hidden;
+}
+
+.meter-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 25%;
+  width: 50%;
+  background: rgba(21, 128, 61, 0.16);
+  border-left: 2px dashed rgba(21, 128, 61, 0.55);
+  border-right: 2px dashed rgba(21, 128, 61, 0.55);
+}
+
+.meter-mid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background: var(--ink);
+  opacity: 0.4;
+  transform: translateX(-50%);
+}
+
+.meter-needle {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 50%;
+  width: 5px;
+  border-radius: 99px;
+  background: var(--ok);
+  box-shadow: 0 0 8px rgba(21, 128, 61, 0.45);
+  transform: translateX(-50%);
+  transition: left 0.06s ease-out, background 0.1s;
+  opacity: 0;
+}
+
+.meter-needle.out-band {
+  background: var(--bad);
+  box-shadow: 0 0 8px rgba(220, 38, 38, 0.45);
+}
+
+.mlabel {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================
+   CONTROLS, RHYTHM & TABLES
+   ======================== */
+.ctrl-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+}
+
+@media (max-width: 560px) {
+  .ctrl-grid { grid-template-columns: 1fr; }
+}
+
+.sub-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.sub-row-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rhy-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+
+.rhy-row {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin: 6px 0;
+  word-break: break-word;
+}
+
+.tap-pad {
+  margin-top: 10px;
+  padding: 14px 22px;
+  font-size: 15px;
+  border-radius: 12px;
+  background: var(--blue-soft);
+  border: 2px solid var(--blue);
+  color: var(--blue);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tap-pad:active {
+  background: var(--blue);
+  color: #fff;
+  transform: scale(0.98);
+}
+
+.measure-badges {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.res-score {
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+th, td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--mut);
+  background: var(--bg);
+}
+
+/* ========================
+   STAGE 2: CATEGORIES, STUDY, QUIZ, FLASHCARDS, CALC, PROJECT
+   ======================== */
+.q-cat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cat-btn {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 9px;
+  padding: 8px 11px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  transition: all 0.14s ease;
+}
+
+.cat-btn small {
+  font-size: 11px;
+  color: var(--mut);
+  background: #fff;
+  padding: 1px 7px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+}
+
+.cat-btn:hover { border-color: var(--blue2); color: var(--blue); }
+
+.cat-btn.on {
+  background: var(--blue-soft);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.cat-btn.on small {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.study-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 14px;
+}
+
+.study-search {
+  flex: 1;
+  min-width: 200px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13.5px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.study-search:focus {
+  outline: none;
+  border-color: var(--blue2);
+  background: #fff;
+}
+
+.lesson-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lesson-card {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fff;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.lesson-card.open {
+  border-color: var(--blue-border);
+  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.06);
+}
+
+.lesson-card.read {
+  border-left: 4px solid var(--ok);
+}
+
+.lesson-head {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 13px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  color: var(--ink);
+}
+
+.lesson-head:hover { background: var(--bg); }
+
+.lesson-title-wrap b {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 2px;
+}
+
+.lesson-title-wrap small {
+  display: block;
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.lesson-body {
+  display: none;
+  padding: 4px 18px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.lesson-card.open .lesson-body { display: block; }
+
+.lesson-body h5 {
+  margin: 14px 0 6px;
+  font-size: 13.5px;
+  color: var(--blue);
+  letter-spacing: 0.2px;
+}
+
+.lesson-body ul {
+  margin: 4px 0 10px;
+  padding-left: 18px;
+}
+
+.lesson-body li { margin-bottom: 5px; }
+
+.formula-box {
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  padding: 10px 13px;
+  border-radius: 9px;
+  margin: 8px 0 10px;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+.formula-box b { color: #93c5fd; }
+
+.lesson-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.lesson-src {
+  font-size: 11.5px;
+  color: var(--mut);
+}
+
+.quiz-timer {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--warn);
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-border);
+  padding: 2px 9px;
+  border-radius: 8px;
+}
+
+.quiz-qtext {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.45;
+  margin: 14px 0 16px;
+}
+
+.quiz-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.opt-btn {
+  width: 100%;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  text-align: left;
+  transition: all 0.14s ease;
+}
+
+.opt-btn:hover:not(:disabled) {
+  border-color: var(--blue2);
+  background: var(--blue-soft);
+}
+
+.opt-letter {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: inline-grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.opt-btn.selected {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.opt-btn.selected .opt-letter {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.opt-btn.correct {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.opt-btn.correct .opt-letter {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+
+.opt-btn.wrong {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+
+.opt-btn.wrong .opt-letter {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: #fff;
+}
+
+.quiz-exp {
+  display: none;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.quiz-exp.show { display: block; }
+
+.fc-card {
+  margin: 14px 0;
+  min-height: 210px;
+  border: 1.5px solid var(--blue-border);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  border-radius: 16px;
+  padding: 26px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.fc-card:hover { transform: translateY(-2px); border-color: var(--blue); }
+.fc-card.flipped { background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%); }
+
+.fc-term {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 12px 0;
+  color: var(--ink);
+}
+
+.fc-def {
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 12px 0;
+  max-width: 560px;
+}
+
+.fc-hint {
+  font-size: 12px;
+  color: var(--mut);
+  margin-top: 6px;
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.calc-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  background: var(--bg);
+}
+
+.calc-card h4 {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  color: var(--blue);
+}
+
+.calc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+}
+
+.calc-row input, .calc-row select {
+  width: 118px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  background: #fff;
+}
+
+.calc-out {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: #fff;
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.name-gen-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+
+.name-gen-row input {
+  flex: 1;
+  min-width: 160px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.proj-tree {
+  background: #0f172a;
+  color: #cbd5e1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  white-space: pre-wrap;
+  line-height: 1.65;
+  overflow-x: auto;
+}
+
+.proj-tree span { color: #93c5fd; font-weight: 700; }
+
+.check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.check-item input { margin-top: 3px; accent-color: var(--ok); }
+.check-item.done { background: var(--ok-soft); border-color: var(--ok-border); }
+.check-item.done span { text-decoration: line-through; color: var(--mut); }
+
+/* ========================
+   SOURCE LIBRARY (KÜTÜPHANE)
+   ======================== */
+.lib-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.lib-card {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 14px 15px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lib-card:hover {
+  border-color: var(--blue-border);
+  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.06);
+}
+
+.lib-card.read {
+  border-left: 4px solid var(--ok);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fffb 100%);
+}
+
+.lib-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.lib-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.lib-author {
+  font-size: 12px;
+  color: var(--mut);
+  margin-top: 2px;
+}
+
+.lib-desc {
+  font-size: 12.8px;
+  color: var(--ink);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.lib-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.lib-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--mut);
+}
+
+.lib-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.lib-add-box {
+  display: none;
+  background: var(--bg);
+  border: 1px solid var(--blue-border);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.lib-add-box.open { display: block; }
+
+.lib-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.lib-form-grid input, .lib-form-grid select, .lib-add-box textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  background: #fff;
+  color: var(--ink);
+}
+
+/* ========================
+   MODAL, TOAST & FOOTER
+   ======================== */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: none;
+  place-items: center;
+  padding: 16px;
+  z-index: 60;
+}
+
+.modal-bg.open { display: grid; }
+
+.modal {
+  background: #fff;
+  border-radius: 16px;
+  max-width: 680px;
+  width: 100%;
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: 20px 22px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.modal-head h3 { margin: 0; font-size: 16.5px; }
+
+.toast-msg {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: #0f172a;
+  color: #fff;
+  padding: 9px 16px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 80;
+}
+
+.toast-msg.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.foot {
+  max-width: 1220px;
+  margin: 0 auto 28px;
+  padding: 0 24px;
+  font-size: 12px;
+  color: var(--mut);
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+<!-- ========================
+     TOPBAR
+     ======================== -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">&#9835;</div>
+    <div class="brand-text">
+      <b>Duyuş &amp; Müzik Teknolojileri Atölyesi</b>
+      <span>YTÜ SSTP 2026–2027 Hazırlık</span>
+    </div>
+  </div>
+
+  <div class="stage-switch" role="tablist" aria-label="Aşama seçimi">
+    <button class="stage-btn on" id="navStage1" role="tab" aria-selected="true">
+      1. Aşama: Duyuş <em>%10</em>
+    </button>
+    <button class="stage-btn" id="navStage2" role="tab" aria-selected="false">
+      2. Aşama: Müzik Teknolojisi <em>%90</em>
+    </button>
+  </div>
+
+  <div class="top-actions">
+    <div class="shortcuts" id="stage1Shortcuts">
+      <span><kbd>Space</kbd> Başlat/Duraklat</span>
+      <span><kbd>R</kbd> Tekrar</span>
+      <span><kbd>N</kbd> Sonraki</span>
+    </div>
+    <button class="btn sm" id="btnRefA4">&#9834; La (<span id="refA4Label">440</span> Hz)</button>
+    <button class="btn sm" id="btnGuide">YTÜ Kılavuzu</button>
+  </div>
+</header>
+
+<!-- ========================
+     STAGE 1: EAR TRAINING
+     ======================== -->
+<main class="wrap" id="stage1View">
+  <aside>
+    <h1 class="hero-title">Dinle. Söyle.<span>Barajı geç.</span></h1>
+    <p class="lead">
+      YTÜ Ses Sanatları Tasarımı 1. Aşama Duyuş Sınavı (baraj 50/100) için canlı entonasyon, akor, 4 ölçülük ezgi ve 2 ölçülük ritim çalışması.
+    </p>
+
+    <div class="card">
+      <div class="eyebrow">
+        <span>Mikrofon Durumu</span>
+        <span id="micState"><i class="dot"></i>kapalı</span>
+      </div>
+      <p class="hint">Otomatik sınav akışı için mikrofonu bir kez açman yeterli. Soru çalınırken analiz kilitlenir.</p>
+      <button class="btn go wide" id="micBtn">Mikrofonu etkinleştir</button>
+      <div class="vu-wrap" title="Canlı giriş seviyesi"><div class="vu-bar" id="vuBar"></div></div>
+      <div class="priv">Sesin kaydedilmez ve sunucuya gönderilmez; yalnızca tarayıcı içinde anlık işlenir.</div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow"><span>Çalışma Ayarları</span></div>
+      <div class="set-row">
+        <span>Tekrar hakkı <small class="c-mut" id="maxpLock"></small></span>
+        <span class="set-val"><input type="range" id="maxp" min="1" max="5" value="2"><b id="maxpV">2</b></span>
+      </div>
+      <div class="set-row">
+        <span>Tempo (BPM)</span>
+        <span class="set-val"><input type="range" id="bpm" min="52" max="110" value="72"><b id="bpmV">72</b></span>
+      </div>
+      <div class="set-row">
+        <span>Referans La (Hz)</span>
+        <span class="set-val"><input type="range" id="a4" min="432" max="446" value="440"><b id="a4V">440</b></span>
+      </div>
+      <div class="set-row">
+        <span>Piyano Sesi (%)</span>
+        <span class="set-val"><input type="range" id="vol" min="20" max="100" value="80"><b id="volV">80</b></span>
+      </div>
+      <div class="set-row">
+        <span>Otomatik geçiş</span>
+        <label class="set-val" style="cursor:pointer">
+          <input type="checkbox" id="chkAuto" checked> <b id="chkAutoV">Açık</b>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">
+        <span>Son Oturumlar</span>
+        <button class="btn sm" id="btnClearHist" style="padding:2px 8px;font-size:11px">Temizle</button>
+      </div>
+      <div class="hist-list" id="histList">
+        <span class="c-mut">Henüz tamamlanmış oturum yok.</span>
+      </div>
+    </div>
+  </aside>
+
+  <section>
+    <div class="tabs" id="tabs"></div>
+
+    <div class="card">
+      <div class="qhead">
+        <span id="qno">Soru 1 / 14</span>
+        <b id="qpt">0 / 100 puan</b>
+      </div>
+      <div class="prog"><i id="qbar"></i></div>
+      <div class="stepper" id="stepper"></div>
+
+      <div class="meta-row">
+        <div class="meta-left">
+          <span class="phase-pill" id="phasePill">HAZIR</span>
+          <span id="deneme">Deneme 1 / 2</span>
+        </div>
+        <span class="chip" id="modeBadge">&plusmn;50 cent (Toplam 100 cent kabul bandı)</span>
+      </div>
+
+      <div class="big">
+        <h2 id="ttl">İKİ SES</h2>
+        <p id="dir">Önce kalın (pes), sonra ince (tiz) notayı &ldquo;na&rdquo; hecesiyle söyle.</p>
+      </div>
+
+      <div class="stage" id="stage">Oturumu başlatmak için aşağıdaki düğmeye bas veya Space tuşunu kullan.</div>
+      <div class="auto-bar-wrap" id="autoBarWrap"><div class="auto-bar" id="autoBar"></div></div>
+
+      <div class="notes" id="notes"></div>
+
+      <div id="kbWrap">
+        <div class="kbd" id="kb"></div>
+        <div class="c-mut" style="font-size:11.5px;text-align:center">
+          <b>Concert Grand Piano</b> &middot; Mavi tuşlar: hedef notalar &middot; Yeşil tuşlar: söylediğin anlık nota &middot; Tuşlara tıklayarak dinleyebilirsin.
+        </div>
+      </div>
+
+      <div class="tuner-head">
+        <span>Canlı Entonasyon (Doğru Kabul Bandı: &minus;50 / +50 cent &middot; Toplam 100 cent)</span>
+        <span class="tuner-live" id="tunerLive">&mdash;</span>
+      </div>
+      <div class="meter">
+        <div class="meter-zone" id="zone"></div>
+        <div class="meter-mid"></div>
+        <div class="meter-needle" id="needle"></div>
+      </div>
+      <div class="mlabel">
+        <span>&minus;100c</span>
+        <span class="c-ok"><b>&minus;50c</b></span>
+        <span>0c (Tam)</span>
+        <span class="c-ok"><b>+50c</b></span>
+        <span>+100c</span>
+      </div>
+
+      <div id="roll" style="margin-top:14px"></div>
+
+      <div class="ctrl-grid">
+        <button class="btn go" id="btnMain" style="grid-column:1/-1;padding:13px;font-size:15px">
+          &#9654; Oturumu Başlat (Otomatik Sınav Akışı)
+        </button>
+        <button class="btn ghost" id="btnHear">&#8635; Yeniden dinle</button>
+        <button class="btn ghost" id="btnStop">&#10003; Cevabı Değerlendir</button>
+        <button class="btn ghost" id="btnSkip">&#9197; Sonraki</button>
+      </div>
+
+      <div class="sub-row">
+        <div class="sub-row-group">
+          <button class="btn sm" id="btnAns">Cevabı göster</button>
+          <button class="btn sm" id="btnArp" style="display:none">&#9836; Arpejle dinle</button>
+          <button class="btn sm" id="btnPlaySung" style="display:none">&#9654; Söylediğini dinle</button>
+        </div>
+        <div class="sub-row-group">
+          <button class="btn sm" id="btnNext">Sonraki soru &rarr;</button>
+          <button class="btn sm" id="btnReset">Oturumu sıfırla</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ========================
+     STAGE 2: MUSIC TECHNOLOGY
+     ======================== -->
+<main class="wrap" id="stage2View" style="display:none">
+  <aside>
+    <h1 class="hero-title">Teoriyi kavra.<span>Sınavda öne geç.</span></h1>
+    <p class="lead">
+      YTÜ Müzik Teknolojisi 2. Aşama <b>Alan Bilgisi Testi (%60)</b> ve <b>Eser Teslimi (%30)</b> için 12 kaynaklı konu anlatımı, deneme sınavı, kütüphane ve stüdyo hesaplama laboratuvarı.
+    </p>
+
+    <div class="card">
+      <div class="eyebrow">
+        <span>Konu Kategorileri</span>
+        <span class="chip" id="s2TotalQ">40 soru</span>
+      </div>
+      <div class="q-cat-list" id="s2CatList"></div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">
+        <span>2. Aşama İstatistikleri</span>
+        <button class="btn sm" id="s2ClearStats" style="padding:2px 8px;font-size:11px">Sıfırla</button>
+      </div>
+      <div id="s2StatsBox" style="font-size:13px;color:var(--mut);line-height:1.6">
+        Henüz çözülmüş test yok. Bir deneme sınavı veya konu çalışması başlat.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">
+        <span id="sidebarLibCount">Kaynak Kütüphanesi (20 PDF)</span>
+        <button class="btn sm" id="btnOpenLibSide" style="padding:2px 8px;font-size:11px">Kütüphaneyi Aç &rarr;</button>
+      </div>
+      <ul id="sidebarLibList" style="margin:0;padding-left:16px;font-size:12px;color:var(--mut);line-height:1.65;max-height:240px;overflow-y:auto"></ul>
+    </div>
+  </aside>
+
+  <section>
+    <div class="tabs" id="s2Tabs">
+      <button class="tab on" data-s2tab="study"><span>01</span>Konu Anlatımı</button>
+      <button class="tab exam-tab" data-s2tab="quiz"><span>&#9733;</span>Alan Bilgisi Testi</button>
+      <button class="tab" data-s2tab="cards"><span>03</span>Bilgi Kartları</button>
+      <button class="tab" data-s2tab="calc"><span>04</span>Hesaplayıcılar</button>
+      <button class="tab" data-s2tab="project"><span>05</span>Eser Teslimi (%30)</button>
+      <button class="tab" data-s2tab="library"><span>06</span>Kütüphane</button>
+    </div>
+
+    <!-- SUB-TAB 1: STUDY GUIDE -->
+    <div class="card" id="s2PanelStudy">
+      <div class="qhead">
+        <span>2. Aşama Kapsamlı Çalışma Rehberi</span>
+        <b id="studyProgTxt">0 / 10 ünite okundu</b>
+      </div>
+      <div class="prog"><i id="studyBar"></i></div>
+      <p class="hint" style="margin-bottom:8px">
+        Sol menüden konu kategorisi seçerek veya aşağıda arama yaparak tüm kaynaklardan derlenmiş özet ders notlarına çalışabilir, ardından tek tıkla o konunun testine geçebilirsin.
+      </p>
+      <div class="study-toolbar">
+        <input type="search" class="study-search" id="studySearch" placeholder="Konu, formül veya kavram ara (örn: Nyquist, Haas, LUFS, 5.1, Sabine, OP-AMP)…">
+        <button class="btn sm" id="studyExpandAll">Tümünü Aç / Kapat</button>
+      </div>
+      <div class="lesson-list" id="studyList"></div>
+    </div>
+
+    <!-- SUB-TAB 2: QUIZ -->
+    <div class="card" id="s2PanelQuiz" style="display:none">
+      <div class="qhead">
+        <span id="s2QNo">Soru 1 / 25</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="quiz-timer" id="s2Timer" style="display:none">25:00</span>
+          <b id="s2Score">0 doğru</b>
+        </div>
+      </div>
+      <div class="prog"><i id="s2Bar"></i></div>
+      <div class="stepper" id="s2Stepper"></div>
+
+      <div class="meta-row" style="margin-bottom:6px">
+        <div class="meta-left">
+          <span class="phase-pill play" id="s2ModePill">KONU ÇALIŞMASI</span>
+          <span id="s2CatBadge">Tüm Konular</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn sm go" id="s2BtnStartExam">&#9654; YTÜ Deneme Sınavı (25 Soru · 25 Dk)</button>
+          <button class="btn sm" id="s2BtnPractice">Konu Çalışması</button>
+        </div>
+      </div>
+
+      <div id="s2QuizBody">
+        <div class="quiz-qtext" id="s2QText">Soru yükleniyor…</div>
+        <div class="quiz-opts" id="s2Opts"></div>
+        <div class="quiz-exp" id="s2Exp"></div>
+      </div>
+
+      <div id="s2QuizResult" style="display:none"></div>
+
+      <div class="sub-row" style="margin-top:16px">
+        <div class="sub-row-group">
+          <button class="btn sm" id="s2Prev">&larr; Önceki</button>
+          <button class="btn sm go" id="s2Next">Sonraki soru &rarr;</button>
+        </div>
+        <div class="sub-row-group">
+          <button class="btn sm" id="s2FinishExam" style="display:none">Sınavı Bitir &amp; Puanla</button>
+          <button class="btn sm" id="s2Shuffle">Soruları Karıştır</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB 3: FLASHCARDS -->
+    <div class="card" id="s2PanelCards" style="display:none">
+      <div class="qhead">
+        <span id="fcPos">Kart 1 / 32</span>
+        <b id="fcKnown">0 öğrenildi</b>
+      </div>
+      <div class="prog"><i id="fcBar"></i></div>
+      <div class="meta-row">
+        <span class="chip" id="fcCat">Kategori</span>
+        <label style="font-size:12.5px;color:var(--mut);display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" id="fcOnlyUnknown"> Sadece bilmediklerim
+        </label>
+      </div>
+
+      <div class="fc-card" id="fcCard" tabindex="0" role="button" aria-label="Kartı çevir">
+        <div class="c-mut" style="font-size:11px;letter-spacing:1.2px;text-transform:uppercase" id="fcSideLabel">KAVRAM / TERİM</div>
+        <div class="fc-term" id="fcTerm">&mdash;</div>
+        <div class="fc-def" id="fcDef" style="display:none">&mdash;</div>
+        <div class="fc-hint" id="fcHint">Cevabı görmek için karta tıkla</div>
+      </div>
+
+      <div class="sub-row">
+        <div class="sub-row-group">
+          <button class="btn sm" id="fcPrev">&larr; Önceki</button>
+          <button class="btn sm" id="fcNext">Sonraki &rarr;</button>
+        </div>
+        <div class="sub-row-group">
+          <button class="btn sm" id="fcMarkUnknown" style="color:var(--warn)">Tekrar Et</button>
+          <button class="btn sm go" id="fcMarkKnown">&#10003; Biliyorum</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB 4: AUDIO ENGINEERING CALCULATORS -->
+    <div class="card" id="s2PanelCalc" style="display:none">
+      <div class="eyebrow"><span>Stüdyo &amp; Sınav Formül Laboratuvarı (Ufuk Önen Referanslı)</span></div>
+      <div class="calc-grid">
+        <div class="calc-card">
+          <h4>1. Dalga Boyu (&lambda; = c / f) &amp; Periyot</h4>
+          <div class="calc-row">
+            <label for="cFreq">Frekans (Hz)</label>
+            <input type="number" id="cFreq" value="1000" min="1" max="40000">
+          </div>
+          <div class="calc-row">
+            <label for="cTemp">Hava Sıcaklığı (&deg;C)</label>
+            <input type="number" id="cTemp" value="21" min="-20" max="50">
+          </div>
+          <div class="calc-out" id="cOutWave"></div>
+        </div>
+
+        <div class="calc-card">
+          <h4>2. Tempo (BPM) &rarr; Delay Süreleri (ms)</h4>
+          <div class="calc-row">
+            <label for="cBpm">Tempo (BPM)</label>
+            <input type="number" id="cBpm" value="120" min="30" max="300">
+          </div>
+          <div class="calc-out" id="cOutDelay"></div>
+        </div>
+
+        <div class="calc-card">
+          <h4>3. Buffer &amp; Sample Rate &rarr; Gecikme (Latency)</h4>
+          <div class="calc-row">
+            <label for="cBuf">Buffer Boyutu</label>
+            <select id="cBuf">
+              <option value="32">32 sample</option>
+              <option value="64">64 sample</option>
+              <option value="128" selected>128 sample</option>
+              <option value="256">256 sample</option>
+              <option value="512">512 sample</option>
+              <option value="1024">1024 sample</option>
+              <option value="2048">2048 sample</option>
+            </select>
+          </div>
+          <div class="calc-row">
+            <label for="cSr">Sample Rate (kHz)</label>
+            <select id="cSr">
+              <option value="44.1">44.1 kHz</option>
+              <option value="48" selected>48 kHz</option>
+              <option value="96">96 kHz</option>
+              <option value="192">192 kHz</option>
+            </select>
+          </div>
+          <div class="calc-out" id="cOutLat"></div>
+        </div>
+
+        <div class="calc-card">
+          <h4>4. Bit Derinliği, Dinamik Alan &amp; WAV Boyutu</h4>
+          <div class="calc-row">
+            <label for="cBit">Bit Derinliği</label>
+            <select id="cBit">
+              <option value="8">8-bit</option>
+              <option value="16" selected>16-bit (CD)</option>
+              <option value="24">24-bit (Stüdyo)</option>
+              <option value="32">32-bit</option>
+            </select>
+          </div>
+          <div class="calc-row">
+            <label for="cMin">Süre (Dakika · Stereo 44.1k)</label>
+            <input type="number" id="cMin" value="3" min="0.5" max="120" step="0.5">
+          </div>
+          <div class="calc-out" id="cOutBit"></div>
+        </div>
+
+        <div class="calc-card" style="grid-column:1/-1">
+          <h4>5. Mesafe &rarr; dB SPL Kaybı &amp; Paralel Duvar Oda Rezonansı</h4>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+            <div class="calc-row"><label for="cSpl1">SPL1 (1 m)</label><input type="number" id="cSpl1" value="100" min="20" max="150"></div>
+            <div class="calc-row"><label for="cDist">Mesafe d2 (m)</label><input type="number" id="cDist" value="4" min="0.5" max="200" step="0.5"></div>
+            <div class="calc-row"><label for="cRoom">Duvar Mesafesi (m)</label><input type="number" id="cRoom" value="4" min="1" max="30" step="0.5"></div>
+          </div>
+          <div class="calc-out" id="cOutAcoust"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB 5: PROJECT DELIVERY CHECKLIST -->
+    <div class="card" id="s2PanelProject" style="display:none">
+      <div class="eyebrow">
+        <span>2. Aşama Eser Teslimi &amp; Proje Hazırlama Şablonu (%30 Ağırlık)</span>
+        <span class="chip ok" id="projProgBadge">0 / 12 hazır</span>
+      </div>
+      <p class="hint" style="margin-bottom:10px">
+        YTÜ kılavuzuna göre <b>2 adet çalışma</b> (kayıt/miks/mastering, elektronik kompozisyon, ses tasarımı, görsel-işitsel medya vb.) <b>Mac ve PC’de VLC Player ile açılabilir</b> formatta USB bellek ile teslim edilir. Standart stüdyo teslimi için <b>44.1 kHz / 24-bit WAV</b> ve temiz klasör düzeni önerilir.
+      </p>
+
+      <div style="background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin-bottom:12px">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--mut)">Standart Dosya &amp; Klasör Adı Oluşturucu (Türkçe karakter/boşluksuz)</div>
+        <div class="name-gen-row">
+          <input type="text" id="pName" placeholder="Ad Soyad (örn: Ahmet Yılmaz)">
+          <input type="text" id="pSong" placeholder="Eser Adı (örn: Gece Yağmuru)">
+          <button class="btn sm go" id="pCopyBtn">Adı Kopyala</button>
+        </div>
+        <div class="proj-tree" id="pTreePreview"></div>
+      </div>
+
+      <div class="eyebrow" style="margin-top:14px">
+        <span>Teslim Öncesi Kontrol Listesi</span>
+        <button class="btn sm" id="pResetChecks" style="padding:2px 8px;font-size:11px">İşaretleri Sıfırla</button>
+      </div>
+      <div class="check-list" id="pCheckList"></div>
+    </div>
+
+    <!-- SUB-TAB 6: DEDICATED PDF & SOURCE LIBRARY -->
+    <div class="card" id="s2PanelLibrary" style="display:none">
+      <div class="qhead">
+        <span>PDF &amp; Kaynak Kütüphanesi</span>
+        <b id="libProgTxt">0 / 20 kaynak incelendi</b>
+      </div>
+      <div class="prog"><i id="libBar"></i></div>
+      <p class="hint" style="margin-bottom:10px">
+        Sınava hazırlık için derlenen tüm PDF kitap, teknik standart ve ders notları burada kategorize edilmiştir. İncelediklerini işaretleyebilir, ilgili konunun testine geçebilir veya kendi PDF kaynaklarını ekleyebilirsin.
+      </p>
+
+      <div class="study-toolbar">
+        <input type="search" class="study-search" id="libSearch" placeholder="Kitap, yazar, standart veya konu ara (örn: Ufuk Önen, AES, Koro, Mixing, Manley)…">
+        <button class="btn sm go" id="libToggleAdd">+ Yeni PDF / Kaynak Ekle</button>
+      </div>
+
+      <div class="lib-add-box" id="libAddBox">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;color:var(--blue);margin-bottom:8px">Kütüphaneye Yeni Kaynak Ekle</div>
+        <div class="lib-form-grid">
+          <input type="text" id="libNewTitle" placeholder="PDF / Kitap Adı *">
+          <input type="text" id="libNewAuthor" placeholder="Yazar / Kurum">
+          <select id="libNewCat">
+            <option value="akustik">Akustik &amp; Psikoakustik</option>
+            <option value="titresim">Titreşim &amp; Dalga Mekaniği</option>
+            <option value="mikrofon">Mikrofonlar &amp; Koro Kaydı</option>
+            <option value="dijital">Dijital Ses &amp; DAW</option>
+            <option value="miks">Miks, EQ &amp; Dinamik</option>
+            <option value="surround">5.1 Surround</option>
+            <option value="elektronik">Temel Ses Elektroniği</option>
+            <option value="sentez">Sentez, MIDI &amp; Teori</option>
+          </select>
+        </div>
+        <textarea id="libNewDesc" rows="2" placeholder="Kısa özet veya çalışılacak bölümler…"></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
+          <button class="btn sm" id="libCancelAdd">Vazgeç</button>
+          <button class="btn sm go" id="libSaveAdd">Kütüphaneye Kaydet</button>
+        </div>
+      </div>
+
+      <div class="lib-grid" id="libGrid"></div>
+    </div>
+  </section>
+</main>
+
+<!-- YTÜ GUIDE MODAL -->
+<div class="modal-bg" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="guideTitle">YTÜ 2026–2027 Ses Sanatları Tasarımı (Müzik Teknolojisi) Kılavuzu</h3>
+      <button class="btn sm" id="btnCloseGuide">Kapat &times;</button>
+    </div>
+    <p class="hint" style="margin-bottom:10px">
+      Başvuru: <b>3–14 Ağustos 2026</b> (TYT min. 150 ham puan) &middot; 1. Aşama: <b>24–26 Ağustos 2026</b> &middot; 2. Aşama: <b>27–28 Ağustos 2026</b> (Davutpaşa Kongre ve Kültür Merkezi).
+    </p>
+    <h4 style="margin:12px 0 6px;color:var(--blue)">1. Aşama — Duyuş Sınavı (Baraj: 50 / 100 · Final ağırlığı %10)</h4>
+    <table>
+      <tr><th>Soru Tipi</th><th>Adet / Ölçü</th><th>Birim Puan</th><th>Toplam</th></tr>
+      <tr><td>İki ses işitme</td><td>5 adet</td><td>2 puan</td><td><b>10</b></td></tr>
+      <tr><td>Üç ses işitme</td><td>3 adet</td><td>5 puan</td><td><b>15</b></td></tr>
+      <tr><td>Dört ses işitme</td><td>2 adet</td><td>7,5 puan</td><td><b>15</b></td></tr>
+      <tr><td>1. Ezgi (Tonal)</td><td>4 ölçü</td><td>5 puan / ölçü</td><td><b>20</b></td></tr>
+      <tr><td>2. Ezgi (Makamsal)</td><td>4 ölçü</td><td>5 puan / ölçü</td><td><b>20</b></td></tr>
+      <tr><td>1. Ritim (Düz / Aksak olmayan)</td><td>2 ölçü</td><td>5 puan / ölçü</td><td><b>10</b></td></tr>
+      <tr><td>2. Ritim (Aksak)</td><td>2 ölçü</td><td>5 puan / ölçü</td><td><b>10</b></td></tr>
+      <tr><td colspan="3"><b>TOPLAM</b> (Her soru en fazla 2 kez çalınır)</td><td><b>100</b></td></tr>
+    </table>
+    <h4 style="margin:16px 0 6px;color:var(--blue)">2. Aşama — Müzik Teknolojisi Dalı (Başarı Barajı: 60 / 100)</h4>
+    <ul style="margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.65">
+      <li><b>Alan Bilgisi Test Sınavı (%60):</b> Müzik teknolojisinin temel kavramları (bilgisayar, temel elektronik dahil) ve temel müzik bilgisi.</li>
+      <li><b>Eser Teslimi (%30):</b> 2 adet özgün çalışma (kayıt/miks/mastering, elektronik kompozisyon, ses tasarımı vb.), Mac ve PC’de VLC Player ile oynatılabilir formatta USB bellek ile teslim edilir.</li>
+      <li><b>Genel Puan Formülü:</b> 1. Aşama (%10) + Alan Bilgisi Testi (%60) + Eser Teslimi (%30) &ge; 60 puan.</li>
+    </ul>
+    <h4 style="margin:16px 0 6px;color:var(--blue)">iPhone’a Uygulama Olarak Kurma (PWA)</h4>
+    <ol style="margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.65;color:var(--mut)">
+      <li>Bu HTML dosyasını <code>index.html</code> adıyla bir klasöre koyup <b>Netlify Drop</b> (<code>app.netlify.com/drop</code>) sitesine sürükleyip bırak.</li>
+      <li>Oluşan <code>https://</code> linkini iPhone’da <b>Safari</b> ile aç, alt ortadaki <b>Paylaş</b> simgesine dokun ve <b>Ana Ekrana Ekle</b> seçeneğini seç.</li>
+      <li>Ana ekrandan açtığında tam ekran uygulama olarak çalışır (seslerin duyulması için sessiz mod kapalı olmalıdır).</li>
+    </ol>
+  </div>
+</div>
+
+<div class="toast-msg" id="toastMsg"></div>
+
+<footer class="foot">
+  Duyuş &amp; Müzik Teknolojileri Atölyesi &middot; YTÜ Ses Sanatları Tasarımı Hazırlık &middot; Tüm işlemler tarayıcı içinde yerel olarak çalışır.
+</footer>
+
+<script>
+(function() {
+  'use strict';
+
+  /* ========================================================
+     HELPERS & CONSTANTS
+     ======================================================== */
+  var E = function(id) { return document.getElementById(id); };
+  var NOTE_TR = ['Do', 'Do#', 'Re', 'Mib', 'Mi', 'Fa', 'Fa#', 'Sol', 'Lab', 'La', 'Sib', 'Si'];
+  var HIST_KEY = 'duyus_hist_v3';
+  var READ_KEY = 's2_read_units_v3';
+  var FC_KEY = 's2_fc_known_v3';
+  var PROJ_KEY = 's2_proj_checks_v3';
+  var S2STAT_KEY = 's2_quiz_stats_v3';
+  var LIB_READ_KEY = 's2_lib_read_v1';
+  var LIB_CUSTOM_KEY = 's2_lib_custom_v1';
+  var A4 = 440;
+  var BPM = 72;
+  var VOL = 0.8;
+  var MAXP = 2;
+  var ACCEPT_CENTS = 50; // ±50 cent = toplam 100 cent kabul bandı
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = E('toastMsg');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+  }
+
+  function midiToFreq(m) {
+    return A4 * Math.pow(2, (m - 69) / 12);
+  }
+
+  function freqToMidiFloat(f) {
+    return 69 + 12 * Math.log(f / A4) / Math.LN2;
+  }
+
+  function midiName(m) {
+    var oct = Math.floor(m / 12) - 1;
+    return NOTE_TR[((m % 12) + 12) % 12] + oct;
+  }
+
+  function shuffleArr(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  /* ========================================================
+     AUDIO ENGINE (CONCERT GRAND PIANO & WOODBLOCK)
+     ======================================================== */
+  var AC = null;
+  var MG = null;
+  var PIANO_COMP = null;
+  var PIANO_REV_SEND = null;
+  var HAMMER_BUF = null;
+
+  function createGrandPianoReverb(ctx) {
+    var sr = ctx.sampleRate;
+    var len = Math.floor(sr * 1.45);
+    var imp = ctx.createBuffer(2, len, sr);
+    for (var ch = 0; ch < 2; ch++) {
+      var data = imp.getChannelData(ch);
+      var lp = 0;
+      for (var i = 0; i < len; i++) {
+        var t = i / len;
+        var env = Math.pow(1 - t, 2.6);
+        var white = (Math.random() * 2 - 1);
+        // Sıcak konser salonu yansıması için basit alçak geçiren yumuşatma
+        lp = lp * 0.65 + white * 0.35;
+        data[i] = lp * env * 0.45;
+      }
+    }
+    var conv = ctx.createConvolver();
+    conv.buffer = imp;
+    return conv;
+  }
+
+  function createHammerNoiseBuffer(ctx) {
+    var len = Math.floor(ctx.sampleRate * 0.035);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.006));
+    }
+    return buf;
+  }
+
+  function ac() {
+    if (!AC) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      AC = new Ctx();
+      MG = AC.createGain();
+      MG.gain.value = VOL;
+
+      PIANO_COMP = AC.createDynamicsCompressor();
+      PIANO_COMP.threshold.value = -10;
+      PIANO_COMP.knee.value = 18;
+      PIANO_COMP.ratio.value = 4;
+      PIANO_COMP.attack.value = 0.004;
+      PIANO_COMP.release.value = 0.16;
+
+      PIANO_COMP.connect(MG);
+      MG.connect(AC.destination);
+
+      // Concert Hall Reverb Send
+      PIANO_REV_SEND = AC.createGain();
+      PIANO_REV_SEND.gain.value = 0.22;
+      var conv = createGrandPianoReverb(AC);
+      var revLP = AC.createBiquadFilter();
+      revLP.type = 'lowpass';
+      revLP.frequency.value = 3200;
+      PIANO_REV_SEND.connect(conv);
+      conv.connect(revLP);
+      revLP.connect(PIANO_COMP);
+
+      HAMMER_BUF = createHammerNoiseBuffer(AC);
+    }
+    if (AC.state === 'suspended') {
+      AC.resume().catch(function() {});
+    }
+    return AC;
+  }
+
+  function piano(midi, when, dur, gainMul) {
+    var c = ac();
+    var t0 = Math.max(c.currentTime + 0.01, when);
+    var freq = midiToFreq(midi);
+    var amp = (gainMul || 0.36);
+
+    // Gerçek grand piyano tel sönümleme eğrisi (pesler daha uzun, tizler daha kısa)
+    var pitchScale = Math.max(0.45, Math.min(1.65, 60 / Math.max(24, midi)));
+    var decayTime = Math.max(dur * 1.15, 0.75 * pitchScale);
+    var totalEnd = t0 + decayTime + 0.45;
+
+    // Ses tahtası (soundboard) ve dinamik parlaklık filtresi
+    var lpf = c.createBiquadFilter();
+    lpf.type = 'lowpass';
+    var startCutoff = Math.min(14000, freq * 7.5 + 1400);
+    var sustainCutoff = Math.min(4800, freq * 2.2 + 320);
+    lpf.frequency.setValueAtTime(startCutoff, t0);
+    lpf.frequency.exponentialRampToValueAtTime(sustainCutoff, t0 + Math.min(0.45, decayTime * 0.55));
+    lpf.Q.value = 0.7;
+
+    var out = c.createGain();
+    out.gain.setValueAtTime(0.0001, t0);
+    out.gain.linearRampToValueAtTime(amp, t0 + 0.006);
+    out.gain.exponentialRampToValueAtTime(amp * 0.58, t0 + 0.14);
+    out.gain.exponentialRampToValueAtTime(amp * 0.22, t0 + decayTime * 0.7);
+    out.gain.exponentialRampToValueAtTime(0.0006, totalEnd);
+
+    lpf.connect(out);
+    out.connect(PIANO_COMP);
+    if (PIANO_REV_SEND) out.connect(PIANO_REV_SEND);
+
+    // Grand piyano tel inharmonikliği (B sabiti) ve 6 harmonik kısmi
+    var B = 0.00016 * Math.pow(2, (midi - 60) / 18);
+    var partials = [
+      { n: 1, w: 0.62, detune: -1.4, decayMul: 1.0 },
+      { n: 1, w: 0.48, detune: +1.4, decayMul: 0.96 }, // Unison çift tel ışıltısı
+      { n: 2, w: 0.36, detune: +0.7, decayMul: 0.82 },
+      { n: 3, w: 0.20, detune: -0.6, decayMul: 0.65 },
+      { n: 4, w: 0.11, detune: 0,    decayMul: 0.48 },
+      { n: 5, w: 0.055, detune: 0,   decayMul: 0.36 },
+      { n: 6, w: 0.028, detune: 0,   decayMul: 0.28 }
+    ];
+
+    for (var i = 0; i < partials.length; i++) {
+      var p = partials[i];
+      var pFreq = freq * p.n * Math.sqrt(1 + B * p.n * p.n);
+      if (pFreq > 15500) continue;
+
+      var osc = c.createOscillator();
+      var pg = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(pFreq, t0);
+      if (p.detune) osc.detune.setValueAtTime(p.detune, t0);
+
+      var pEnd = t0 + Math.max(0.18, (decayTime + 0.35) * p.decayMul);
+      pg.gain.setValueAtTime(p.w, t0);
+      pg.gain.exponentialRampToValueAtTime(0.0008, pEnd);
+
+      osc.connect(pg);
+      pg.connect(lpf);
+      osc.start(t0);
+      osc.stop(pEnd + 0.03);
+    }
+
+    // Keçe çekiç (felt hammer) vuruş transiyenti
+    if (HAMMER_BUF) {
+      var hSrc = c.createBufferSource();
+      hSrc.buffer = HAMMER_BUF;
+      var hFilt = c.createBiquadFilter();
+      hFilt.type = 'bandpass';
+      hFilt.frequency.setValueAtTime(Math.min(4200, freq * 2.5 + 480), t0);
+      hFilt.Q.value = 1.2;
+      var hGain = c.createGain();
+      hGain.gain.setValueAtTime(amp * 0.24, t0);
+      hGain.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.028);
+      hSrc.connect(hFilt);
+      hFilt.connect(hGain);
+      hGain.connect(PIANO_COMP);
+      hSrc.start(t0);
+      hSrc.stop(t0 + 0.035);
+    }
+  }
+
+  function woodblock(when, accent) {
+    var c = ac();
+    var t0 = Math.max(c.currentTime + 0.01, when);
+    var osc = c.createOscillator();
+    var g = c.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(accent ? 1150 : 780, t0);
+    osc.frequency.exponentialRampToValueAtTime(accent ? 520 : 380, t0 + 0.055);
+    g.gain.setValueAtTime(0.001, t0);
+    g.gain.linearRampToValueAtTime(accent ? 0.52 : 0.34, t0 + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.075);
+    osc.connect(g);
+    g.connect(MG);
+    osc.start(t0);
+    osc.stop(t0 + 0.09);
+  }
+
+  function playArpeggio(notes, stepSec) {
+    var c = ac();
+    var t = c.currentTime + 0.05;
+    var step = stepSec || 0.42;
+    for (var i = 0; i < notes.length; i++) {
+      piano(notes[i], t + i * step, step * 0.95, 0.36);
+    }
+  }
+
+  /* ========================================================
+     MICROPHONE & REAL-TIME PITCH / ONSET DETECTION
+     ======================================================== */
+  var MIC = null;
+  var ANL = null;
+  var BUF = null;
+  var RAF = null;
+  var MIC_LOCKED = false;
+
+  function detectPitch(buf, sr) {
+    var n = buf.length;
+    var rms = 0;
+    for (var i = 0; i < n; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / n);
+    if (rms < 0.014) return { freq: 0, rms: rms };
+
+    var minLag = Math.floor(sr / 1100);
+    var maxLag = Math.min(Math.floor(sr / 75), Math.floor(n / 2));
+    var bestLag = -1;
+    var bestCorr = 0;
+
+    for (var lag = minLag; lag <= maxLag; lag++) {
+      var corr = 0;
+      var e1 = 0;
+      var e2 = 0;
+      for (var j = 0; j < n - lag; j += 2) {
+        var v1 = buf[j];
+        var v2 = buf[j + lag];
+        corr += v1 * v2;
+        e1 += v1 * v1;
+        e2 += v2 * v2;
+      }
+      var norm = corr / (Math.sqrt(e1 * e2) + 1e-9);
+      if (norm > bestCorr) {
+        bestCorr = norm;
+        bestLag = lag;
+      }
+    }
+
+    if (bestCorr < 0.72 || bestLag < 0) return { freq: 0, rms: rms };
+    return { freq: sr / bestLag, rms: rms };
+  }
+
+  function mikAc() {
+    return navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    }).then(function(stream) {
+      var c = ac();
+      var src = c.createMediaStreamSource(stream);
+      ANL = c.createAnalyser();
+      ANL.fftSize = 2048;
+      BUF = new Float32Array(ANL.fftSize);
+      src.connect(ANL);
+      MIC = { stream: stream, src: src };
+      E('micState').innerHTML = '<i class="dot on"></i>açık';
+      E('micBtn').textContent = 'Mikrofonu kapat';
+      E('micBtn').classList.remove('go');
+      E('micBtn').classList.add('danger');
+      startMicLoop();
+      return true;
+    });
+  }
+
+  function mikKapat() {
+    if (RAF) { cancelAnimationFrame(RAF); RAF = null; }
+    if (MIC && MIC.stream) {
+      MIC.stream.getTracks().forEach(function(t) { t.stop(); });
+    }
+    MIC = null;
+    ANL = null;
+    E('micState').innerHTML = '<i class="dot"></i>kapalı';
+    E('micBtn').textContent = 'Mikrofonu etkinleştir';
+    E('micBtn').classList.remove('danger');
+    E('micBtn').classList.add('go');
+    E('vuBar').style.width = '0%';
+    updateTuner(null);
+  }
+
+  var lastOnsetTime = 0;
+  var prevRms = 0;
+
+  function startMicLoop() {
+    if (RAF) cancelAnimationFrame(RAF);
+    function tick() {
+      RAF = requestAnimationFrame(tick);
+      if (!ANL || !AC) return;
+      ANL.getFloatTimeDomainData(BUF);
+      var res = detectPitch(BUF, AC.sampleRate);
+      var vu = Math.min(100, Math.round(res.rms * 380));
+      E('vuBar').style.width = vu + '%';
+
+      if (MIC_LOCKED) {
+        updateTuner(null);
+        prevRms = res.rms;
+        return;
+      }
+
+      if (S.asama === 2 && S.soru) {
+        var now = performance.now();
+        if (S.soru.tur === 'ritim') {
+          if (res.rms > 0.045 && (res.rms - prevRms) > 0.022 && (now - lastOnsetTime) > 130) {
+            lastOnsetTime = now;
+            recordRhythmTap();
+          }
+        } else if (res.freq > 75 && res.freq < 1100) {
+          var mf = freqToMidiFloat(res.freq);
+          var nearest = Math.round(mf);
+          var cents = Math.round((mf - nearest) * 100);
+          updateTuner({ freq: res.freq, midi: nearest, cents: cents });
+          highlightKeySaid(nearest);
+          collectSungPitch(mf, nearest, cents, now);
+        } else {
+          updateTuner(null);
+          clearKeySaid();
+        }
+      } else {
+        if (res.freq > 75 && res.freq < 1100) {
+          var mf0 = freqToMidiFloat(res.freq);
+          var nr0 = Math.round(mf0);
+          var c0 = Math.round((mf0 - nr0) * 100);
+          updateTuner({ freq: res.freq, midi: nr0, cents: c0 });
+          highlightKeySaid(nr0);
+        } else {
+          updateTuner(null);
+          clearKeySaid();
+        }
+      }
+      prevRms = res.rms;
+    }
+    tick();
+  }
+
+  function updateTuner(info) {
+    var needle = E('needle');
+    var live = E('tunerLive');
+    if (!info) {
+      needle.style.opacity = '0';
+      live.textContent = '—';
+      return;
+    }
+    var clamped = Math.max(-100, Math.min(100, info.cents));
+    var pct = ((clamped + 100) / 200) * 100;
+    needle.style.left = pct + '%';
+    needle.style.opacity = '1';
+    var inBand = Math.abs(info.cents) <= ACCEPT_CENTS;
+    needle.classList.toggle('out-band', !inBand);
+    var sign = info.cents >= 0 ? '+' : '';
+    live.innerHTML = midiName(info.midi) + ' &middot; ' + Math.round(info.freq) + ' Hz &middot; <span class="' + (inBand ? 'c-ok' : 'c-bad') + '">' + sign + info.cents + 'c</span>';
+  }
+
+  /* ========================================================
+     STAGE 1: QUESTION GENERATORS (YTÜ FORMAT)
+     ======================================================== */
+  var TWO_INTERVALS = [
+    { name: 'Küçük 2’li', st: 1 }, { name: 'Büyük 2’li', st: 2 },
+    { name: 'Küçük 3’lü', st: 3 }, { name: 'Büyük 3’lü', st: 4 },
+    { name: 'Tam 4’lü', st: 5 }, { name: 'Artık 4’lü', st: 6 },
+    { name: 'Tam 5’li', st: 7 }, { name: 'Küçük 6’lı', st: 8 },
+    { name: 'Büyük 6’lı', st: 9 }, { name: 'Küçük 7’li', st: 10 },
+    { name: 'Büyük 7’li', st: 11 }, { name: 'Tam 8’li', st: 12 }
+  ];
+
+  var THREE_CHORDS = [
+    { name: 'Majör Üçlü', iv: [0, 4, 7] },
+    { name: 'Minör Üçlü', iv: [0, 3, 7] },
+    { name: 'Eksik Üçlü', iv: [0, 3, 6] },
+    { name: 'Artık Üçlü', iv: [0, 4, 8] },
+    { name: 'Majör 1. Çevrim', iv: [0, 3, 8] },
+    { name: 'Minör 1. Çevrim', iv: [0, 4, 9] }
+  ];
+
+  var FOUR_CHORDS = [
+    { name: 'Majör 7’li', iv: [0, 4, 7, 11] },
+    { name: 'Dominant 7’li', iv: [0, 4, 7, 10] },
+    { name: 'Minör 7’li', iv: [0, 3, 7, 10] },
+    { name: 'Yarı Eksik 7’li', iv: [0, 3, 6, 10] },
+    { name: 'Tam Eksik 7’li', iv: [0, 3, 6, 9] }
+  ];
+
+  function genOne(puan) {
+    var note = 48 + Math.floor(Math.random() * 25); // C3 - C5 aralığı
+    return {
+      tur: 'ses', alt: 'tek', puan: puan,
+      title: 'TEK SES TEKRARI',
+      dir: 'Çalınan tek notayı dikkatle dinle ve aynı perdeden "na" hecesiyle tekrar et.',
+      notes: [note]
+    };
+  }
+
+  function genTwo(puan) {
+    var root = 52 + Math.floor(Math.random() * 14);
+    var it = pick(TWO_INTERVALS);
+    return {
+      tur: 'ses', alt: 'iki', puan: puan,
+      title: 'İKİ SES İŞİTME',
+      dir: 'Önce kalın (pes), sonra ince (tiz) notayı "na" hecesiyle söyle. (' + it.name + ')',
+      notes: [root, root + it.st]
+    };
+  }
+
+  function genThree(puan) {
+    var root = 52 + Math.floor(Math.random() * 11);
+    var ch = pick(THREE_CHORDS);
+    return {
+      tur: 'ses', alt: 'uc', puan: puan,
+      title: 'ÜÇ SES İŞİTME',
+      dir: 'Üç sesi kalından inceye doğru sırayla "na" hecesiyle söyle. (' + ch.name + ')',
+      notes: ch.iv.map(function(x) { return root + x; })
+    };
+  }
+
+  function genFour(puan) {
+    var root = 50 + Math.floor(Math.random() * 10);
+    var ch = pick(FOUR_CHORDS);
+    return {
+      tur: 'ses', alt: 'dort', puan: puan,
+      title: 'DÖRT SES İŞİTME',
+      dir: 'Dört sesi kalından inceye doğru tek tek "na" hecesiyle söyle. (' + ch.name + ')',
+      notes: ch.iv.map(function(x) { return root + x; })
+    };
+  }
+
+  function genMelody(isMakam, puan) {
+    // 4 ölçü, her ölçüde 2-3 nota (toplam 8 nota)
+    var scale = isMakam
+      ? [0, 1, 4, 5, 7, 8, 10, 12] // Hicaz benzeri
+      : [0, 2, 4, 5, 7, 9, 11, 12]; // Majör
+    var root = isMakam ? 57 : 60; // La3 veya Do4
+    var idx = 0;
+    var list = [];
+    for (var m = 0; m < 4; m++) {
+      for (var k = 0; k < 2; k++) {
+        var step = (m === 0 && k === 0) ? 0 : (m === 3 && k === 1) ? 0 : Math.max(0, Math.min(scale.length - 1, idx + pick([-2, -1, 1, 2])));
+        idx = step;
+        list.push({ midi: root + scale[idx], dur: 1, measure: m + 1 });
+      }
+    }
+    return {
+      tur: 'solfej', alt: isMakam ? 'makam' : 'tonal', puan: puan,
+      title: isMakam ? '2. EZGİ (MAKAMSAL · 4 ÖLÇÜ)' : '1. EZGİ (TONAL · 4 ÖLÇÜ)',
+      dir: '4 ölçülük ezgiyi dinle, ardından aynı tempo ve entonasyonla "na" hecesiyle tekrar et.',
+      notes: list.map(function(x) { return x.midi; }),
+      list: list
+    };
+  }
+
+  function genRhythm(isAksak, puan) {
+    // 2 ölçü: Düz (4/4 -> 8 vuruş) veya Aksak (9/8 -> 2+2+2+3)
+    var patterns = isAksak ? [
+      { meter: '9/8 (2+2+2+3)', beats: [1, 0, 1, 0, 1, 0, 1, 0, 0,  1, 0, 1, 0, 1, 0, 1, 1, 0] },
+      { meter: '7/8 (2+2+3)',   beats: [1, 0, 1, 0, 1, 0, 0,  1, 0, 1, 1, 1, 0, 0] },
+      { meter: '5/8 (2+3)',     beats: [1, 0, 1, 0, 0,  1, 1, 1, 0, 0] }
+    ] : [
+      { meter: '4/4 (Düz)', beats: [1, 0, 1, 1, 1, 0, 1, 0,  1, 1, 1, 0, 1, 0, 1, 0] },
+      { meter: '2/4 (Düz)', beats: [1, 0, 1, 1,  1, 1, 1, 0] },
+      { meter: '3/4 (Düz)', beats: [1, 0, 1, 0, 1, 1,  1, 1, 1, 0, 1, 0] }
+    ];
+    var p = pick(patterns);
+    var totalHits = p.beats.filter(function(b) { return b === 1; }).length;
+    return {
+      tur: 'ritim', alt: isAksak ? 'aksak' : 'duz', puan: puan,
+      title: isAksak ? '2. RİTİM (AKSAK · 2 ÖLÇÜ)' : '1. RİTİM (DÜZ · 2 ÖLÇÜ)',
+      dir: p.meter + ' ölçüsündeki 2 ölçülük ritmi dinle, ardından el çırparak veya aşağıdaki VUR düğmesiyle tekrar et.',
+      meter: p.meter,
+      beats: p.beats,
+      totalHits: totalHits
+    };
+  }
+
+  function buildSession(mod) {
+    var list = [];
+    if (mod === 'sinav') {
+      for (var i = 0; i < 5; i++) list.push(genTwo(2));
+      for (var j = 0; j < 3; j++) list.push(genThree(5));
+      for (var k = 0; k < 2; k++) list.push(genFour(7.5));
+      list.push(genMelody(false, 20));
+      list.push(genMelody(true, 20));
+      list.push(genRhythm(false, 10));
+      list.push(genRhythm(true, 10));
+    } else if (mod === 'tek') {
+      for (var t = 0; t < 10; t++) list.push(genOne(10));
+    } else if (mod === 'iki') {
+      for (var a = 0; a < 8; a++) list.push(genTwo(12.5));
+    } else if (mod === 'uc') {
+      for (var b = 0; b < 6; b++) list.push(genThree(100 / 6));
+    } else if (mod === 'dort') {
+      for (var c = 0; c < 5; c++) list.push(genFour(20));
+    } else if (mod === 'ezgi') {
+      list.push(genMelody(false, 25), genMelody(true, 25), genMelody(false, 25), genMelody(true, 25));
+    } else if (mod === 'ritim') {
+      list.push(genRhythm(false, 25), genRhythm(true, 25), genRhythm(false, 25), genRhythm(true, 25));
+    }
+    return list;
+  }
+
+  /* ========================================================
+     STAGE 1: STATE & FLOW
+     ======================================================== */
+  var MODES = [
+    { id: 'sinav', label: 'Tam YTÜ Sınavı', tag: '100p', exam: true },
+    { id: 'tek', label: 'Tek Ses', tag: 'Isınma' },
+    { id: 'iki', label: 'İki Ses', tag: '2p' },
+    { id: 'uc', label: 'Üç Ses', tag: '5p' },
+    { id: 'dort', label: 'Dört Ses', tag: '7.5p' },
+    { id: 'ezgi', label: 'Ezgi (4 Ölçü)', tag: '20p' },
+    { id: 'ritim', label: 'Ritim (2 Ölçü)', tag: '10p' }
+  ];
+
+  var S = {
+    mod: 'sinav',
+    sorular: [],
+    idx: 0,
+    soru: null,
+    asama: 0, // 0: hazır, 1: çalınıyor, 2: dinleniyor, 3: değerlendirildi, 5: oturum bitti
+    played: 0,
+    puan: 0,
+    sonuclar: [],
+    sessionActive: false,
+    paused: false,
+    sungClusters: [],
+    sungNotes: [],
+    rhyTaps: [],
+    rhyStartMs: 0,
+    timers: []
+  };
+
+  function clearTimers() {
+    while (S.timers.length) clearTimeout(S.timers.pop());
+    E('autoBarWrap').classList.remove('show');
+    E('autoBar').style.transition = 'none';
+    E('autoBar').style.width = '0%';
+  }
+
+  function renderTabs() {
+    var html = '';
+    for (var i = 0; i < MODES.length; i++) {
+      var m = MODES[i];
+      var cls = 'tab' + (m.exam ? ' exam-tab' : '') + (S.mod === m.id ? ' on' : '');
+      html += '<button class="' + cls + '" data-mod="' + m.id + '"><span>' + m.tag + '</span>' + m.label + '</button>';
+    }
+    E('tabs').innerHTML = html;
+    E('tabs').querySelectorAll('button').forEach(function(btn) {
+      btn.onclick = function() { modSec(btn.getAttribute('data-mod')); };
+    });
+  }
+
+  function renderStepper() {
+    var html = '';
+    for (var i = 0; i < S.sorular.length; i++) {
+      var cls = 'step-pill';
+      if (i === S.idx && S.asama !== 5) cls += ' cur';
+      else if (S.sonuclar[i]) {
+        var r = S.sonuclar[i];
+        cls += r.ratio >= 0.85 ? ' ok' : (r.ratio >= 0.5 ? ' warn' : ' bad');
+      }
+      html += '<span class="' + cls + '" data-qidx="' + i + '">' + (i + 1) + '</span>';
+    }
+    E('stepper').innerHTML = html;
+    E('stepper').querySelectorAll('.step-pill').forEach(function(sp) {
+      sp.onclick = function() {
+        var target = +sp.getAttribute('data-qidx');
+        if (target === S.idx) return;
+        clearTimers();
+        S.idx = target;
+        soruYukle();
+      };
+    });
+  }
+
+  function setPhase(code, text) {
+    var p = E('phasePill');
+    p.className = 'phase-pill ' + (code || '');
+    p.textContent = text;
+  }
+
+  function updateReplayUI() {
+    var maxAllowed = (S.mod === 'sinav') ? 2 : MAXP;
+    E('maxpLock').textContent = S.mod === 'sinav' ? '(Sınavda 2 sabit)' : '';
+    E('maxp').disabled = (S.mod === 'sinav');
+    E('deneme').textContent = 'Dinleme ' + Math.min(S.played, maxAllowed) + ' / ' + maxAllowed;
+    E('btnHear').disabled = (S.asama === 1 || S.asama === 5 || S.played >= maxAllowed);
+  }
+
+  function modSec(mod) {
+    clearTimers();
+    S.mod = mod;
+    S.sorular = buildSession(mod);
+    S.idx = 0;
+    S.puan = 0;
+    S.sonuclar = [];
+    S.sessionActive = false;
+    S.paused = false;
+    renderTabs();
+    soruYukle();
+  }
+
+  function soruYukle() {
+    clearTimers();
+    MIC_LOCKED = false;
+    S.soru = S.sorular[S.idx];
+    S.asama = 0;
+    S.played = 0;
+    S.sungClusters = [];
+    S.sungNotes = [];
+    S.rhyTaps = [];
+
+    E('qno').textContent = 'Soru ' + (S.idx + 1) + ' / ' + S.sorular.length;
+    E('qpt').textContent = Math.round(S.puan * 10) / 10 + ' / 100 puan';
+    E('qbar').style.width = ((S.idx / S.sorular.length) * 100) + '%';
+    E('ttl').textContent = S.soru.title;
+    E('dir').textContent = S.soru.dir;
+    E('notes').innerHTML = '';
+    E('roll').innerHTML = '';
+    E('btnArp').style.display = (S.soru.tur === 'ses' && S.soru.notes.length > 1) ? 'inline-flex' : 'none';
+    E('btnPlaySung').style.display = 'none';
+    E('kbWrap').style.display = (S.soru.tur === 'ritim') ? 'none' : 'block';
+
+    clearKeyHit();
+    clearKeySaid();
+    renderStepper();
+    updateReplayUI();
+    setPhase('', 'HAZIR');
+
+    if (S.soru.tur === 'solfej') {
+      porteCiz(S.soru.list);
+    } else if (S.soru.tur === 'ritim') {
+      renderRhythmBox(false);
+    }
+
+    if (S.sessionActive && !S.paused) {
+      E('btnMain').textContent = '⏸ Akışı Duraklat';
+      soruCalVeDinle();
+    } else {
+      E('btnMain').innerHTML = '&#9654; Oturumu Başlat (Otomatik Sınav Akışı)';
+      E('stage').textContent = 'Başlamak için düğmeye bas veya Space tuşuna dokun.';
+    }
+  }
+
+  function anaButon() {
+    if (S.asama === 5) {
+      modSec(S.mod);
+      return;
+    }
+    if (!S.sessionActive || S.paused) {
+      S.sessionActive = true;
+      S.paused = false;
+      E('btnMain').textContent = '⏸ Akışı Duraklat';
+      if (!MIC && S.soru.tur !== 'ritim') {
+        mikAc().then(function() {
+          soruCalVeDinle();
+        }).catch(function() {
+          E('stage').innerHTML = '<span class="c-warn">Mikrofon kapalı — yine de soruyu dinleyip çalışabilirsin.</span>';
+          soruCalVeDinle();
+        });
+      } else {
+        soruCalVeDinle();
+      }
+    } else {
+      pauseAutoFlow('Otomatik akış duraklatıldı. Devam etmek için tekrar bas.');
+    }
+  }
+
+  function pauseAutoFlow(msg) {
+    clearTimers();
+    S.paused = true;
+    MIC_LOCKED = false;
+    E('btnMain').innerHTML = '&#9654; Devam Et';
+    if (msg) E('stage').textContent = msg;
+    setPhase('', 'DURAKLATILDI');
+  }
+
+  function soruCalVeDinle() {
+    if (!S.soru) return;
+    var maxAllowed = (S.mod === 'sinav') ? 2 : MAXP;
+    if (S.played >= maxAllowed) {
+      showToast('Bu soru için dinleme hakkı doldu.');
+      return;
+    }
+
+    clearTimers();
+    S.played++;
+    S.asama = 1;
+    S.sungClusters = [];
+    S.sungNotes = [];
+    S.rhyTaps = [];
+    MIC_LOCKED = true;
+    updateReplayUI();
+    setPhase('play', 'ÇALINIYOR');
+    E('stage').textContent = 'Dikkatle dinle…';
+
+    var c = ac();
+    var now = c.currentTime + 0.08;
+    var totalDur = 1.6;
+
+    if (S.soru.tur === 'ses') {
+      var gainPerNote = S.soru.notes.length === 1 ? 0.38 : 0.30;
+      for (var i = 0; i < S.soru.notes.length; i++) {
+        piano(S.soru.notes[i], now, 1.5, gainPerNote);
+      }
+      totalDur = S.soru.notes.length === 1 ? 1.55 : 1.75;
+    } else if (S.soru.tur === 'solfej') {
+      var beatSec = 60 / BPM;
+      for (var k = 0; k < S.soru.list.length; k++) {
+        piano(S.soru.list[k].midi, now + k * beatSec, beatSec * 0.9, 0.34);
+      }
+      totalDur = S.soru.list.length * beatSec + 0.35;
+    } else if (S.soru.tur === 'ritim') {
+      var subSec = (60 / BPM) * 0.5;
+      for (var r = 0; r < S.soru.beats.length; r++) {
+        if (S.soru.beats[r] === 1) {
+          woodblock(now + r * subSec, r === 0 || r === Math.floor(S.soru.beats.length / 2));
+        }
+      }
+      totalDur = S.soru.beats.length * subSec + 0.35;
+    }
+
+    S.timers.push(setTimeout(function() {
+      dinlemeyeBasla();
+    }, Math.round(totalDur * 1000)));
+  }
+
+  function dinlemeyeBasla() {
+    S.asama = 2;
+    MIC_LOCKED = false;
+    S.rhyStartMs = performance.now();
+    var listenMs = S.soru.tur === 'solfej' ? 7500 : (S.soru.tur === 'ritim' ? 6000 : (S.soru.alt === 'tek' ? 4200 : 5200));
+    if (S.soru.tur === 'ritim') {
+      E('stage').textContent = 'Şimdi el çırparak veya VUR düğmesine basarak ritmi tekrar et!';
+      renderRhythmBox(true);
+    } else if (S.soru.alt === 'tek') {
+      E('stage').textContent = 'Şimdi duyduğun tek notayı "na" hecesiyle söyle… (Bitince Değerlendir’e basabilirsin)';
+    } else {
+      E('stage').textContent = 'Şimdi "na" hecesiyle sırayla söyle… (Bitince Değerlendir’e basabilirsin)';
+    }
+
+    // Geri sayım çubuğu
+    E('autoBarWrap').classList.add('show');
+    E('autoBar').style.transition = 'none';
+    E('autoBar').style.width = '0%';
+    setTimeout(function() {
+      E('autoBar').style.transition = 'width ' + listenMs + 'ms linear';
+      E('autoBar').style.width = '100%';
+    }, 30);
+
+    S.timers.push(setTimeout(function() {
+      if (S.asama === 2) dinlemeBitir();
+    }, listenMs));
+  }
+
+  /* Pitch clustering while singing */
+  function collectSungPitch(mf, nearest, cents, nowMs) {
+    var cl = S.sungClusters;
+    if (!cl.length || Math.abs(cl[cl.length - 1].midi - nearest) >= 1 || (nowMs - cl[cl.length - 1].lastMs) > 260) {
+      cl.push({ midi: nearest, sumCents: cents, count: 1, lastMs: nowMs });
+    } else {
+      var last = cl[cl.length - 1];
+      last.sumCents += cents;
+      last.count++;
+      last.lastMs = nowMs;
+    }
+  }
+
+  function recordRhythmTap() {
+    if (S.asama !== 2 || !S.soru || S.soru.tur !== 'ritim') return;
+    S.rhyTaps.push(performance.now() - S.rhyStartMs);
+    woodblock(ac().currentTime + 0.01, false);
+    var cntEl = E('rhyTapCount');
+    if (cntEl) cntEl.textContent = S.rhyTaps.length + ' / ' + S.soru.totalHits + ' vuruş';
+  }
+
+  function dinlemeBitir() {
+    if (S.asama !== 2 || !S.soru) return;
+    clearTimers();
+    S.asama = 3;
+    setPhase('eval', 'DEĞERLENDİRİLDİ');
+
+    var earned = 0;
+    var ratio = 0;
+
+    if (S.soru.tur === 'ritim') {
+      var targetHits = S.soru.totalHits;
+      var diff = Math.abs(S.rhyTaps.length - targetHits);
+      ratio = Math.max(0, 1 - diff / Math.max(1, targetHits));
+      earned = Math.round(S.soru.puan * ratio * 10) / 10;
+      E('stage').innerHTML = ratio >= 0.8
+        ? '<span class="c-ok">Harika ritim! (' + S.rhyTaps.length + '/' + targetHits + ' vuruş · +' + earned + ' puan)</span>'
+        : '<span class="c-warn">' + S.rhyTaps.length + '/' + targetHits + ' vuruş algılandı (+' + earned + ' puan)</span>';
+    } else {
+      // En az 4 frame sürdürülen notaları filtrele
+      var stable = S.sungClusters.filter(function(c) { return c.count >= 4; });
+      S.sungNotes = stable.map(function(c) { return c.midi; });
+      if (S.sungNotes.length) E('btnPlaySung').style.display = 'inline-flex';
+
+      var targets = S.soru.notes;
+      var matchedCount = 0;
+      var details = [];
+
+      for (var i = 0; i < targets.length; i++) {
+        var tMidi = targets[i];
+        var best = null;
+        for (var j = 0; j < stable.length; j++) {
+          var s = stable[j];
+          // Oktav bağımsız yarım ses farkı
+          var semiDiff = Math.abs((s.midi - tMidi) % 12);
+          if (semiDiff > 6) semiDiff = 12 - semiDiff;
+          var avgCent = Math.round(s.sumCents / s.count);
+          if (semiDiff === 0 && Math.abs(avgCent) <= ACCEPT_CENTS) {
+            best = { ok: true, cents: avgCent, sung: s.midi };
+            break;
+          }
+        }
+        if (best) {
+          matchedCount++;
+          details.push({ midi: tMidi, status: 'ok', cents: best.cents });
+        } else {
+          details.push({ midi: tMidi, status: 'no', cents: null });
+        }
+      }
+
+      ratio = matchedCount / targets.length;
+      earned = Math.round(S.soru.puan * ratio * 10) / 10;
+      cevapGoster(details, earned);
+
+      if (ratio >= 0.99) {
+        E('stage').innerHTML = '<span class="c-ok">Tam isabet! (±50 cent kabul bandında · +' + earned + ' puan)</span>';
+      } else if (ratio >= 0.5) {
+        E('stage').innerHTML = '<span class="c-warn">' + matchedCount + ' / ' + targets.length + ' nota doğru (+' + earned + ' puan)</span>';
+      } else {
+        E('stage').innerHTML = '<span class="c-bad">' + matchedCount + ' / ' + targets.length + ' nota doğru (+' + earned + ' puan)</span>';
+      }
+    }
+
+    if (!S.sonuclar[S.idx]) {
+      S.puan += earned;
+    } else {
+      S.puan = S.puan - S.sonuclar[S.idx].earned + earned;
+    }
+    S.sonuclar[S.idx] = { title: S.soru.title, earned: earned, max: S.soru.puan, ratio: ratio };
+    E('qpt').textContent = Math.round(S.puan * 10) / 10 + ' / 100 puan';
+    renderStepper();
+
+    if (S.sessionActive && !S.paused && E('chkAuto').checked) {
+      S.timers.push(setTimeout(function() {
+        sonrakiSoru(true);
+      }, 2400));
+    }
+  }
+
+  function cevapGoster(details) {
+    if (!S.soru) return;
+    if (S.soru.tur === 'ritim') {
+      renderRhythmBox(false);
+      return;
+    }
+    var notes = S.soru.notes;
+    highlightKeyHit(notes);
+    var html = '';
+    for (var i = 0; i < notes.length; i++) {
+      var st = details ? details[i].status : '';
+      var sub = details && details[i].cents !== null
+        ? ((details[i].cents >= 0 ? '+' : '') + details[i].cents + 'c')
+        : (Math.round(midiToFreq(notes[i])) + ' Hz');
+      html += '<div class="nchip ' + st + '"><b>' + midiName(notes[i]) + '</b><small>' + sub + '</small></div>';
+    }
+    E('notes').innerHTML = html;
+  }
+
+  function sonrakiSoru(autoRun) {
+    clearTimers();
+    if (S.idx + 1 >= S.sorular.length) {
+      oturumuBitir();
+      return;
+    }
+    S.idx++;
+    S.sessionActive = !!autoRun;
+    soruYukle();
+  }
+
+  function oturumuBitir() {
+    S.asama = 5;
+    S.sessionActive = false;
+    MIC_LOCKED = false;
+    E('qbar').style.width = '100%';
+    setPhase('ok', 'TAMAMLANDI');
+    var total = Math.round(S.puan * 10) / 10;
+    var passed = total >= 50;
+
+    saveHist({
+      date: new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+      mod: S.mod,
+      score: total
+    });
+
+    var rows = '';
+    for (var i = 0; i < S.sorular.length; i++) {
+      var r = S.sonuclar[i] || { title: S.sorular[i].title, earned: 0, max: S.sorular[i].puan };
+      rows += '<tr><td>' + (i + 1) + '. ' + r.title + '</td><td><b>' + r.earned + '</b> / ' + r.max + '</td></tr>';
+    }
+
+    E('roll').innerHTML =
+      '<div style="text-align:center;padding:12px 0">' +
+        '<div class="res-score ' + (passed ? 'c-ok' : 'c-bad') + '">' + total + ' / 100</div>' +
+        '<div class="chip ' + (passed ? 'ok' : 'bad') + '">' + (passed ? 'BARAJ GEÇİLDİ (≥ 50)' : 'BARAJ ALTI (< 50)') + '</div>' +
+      '</div>' +
+      '<table><tr><th>Soru</th><th>Puan</th></tr>' + rows + '</table>';
+
+    E('stage').textContent = 'Oturum tamamlandı. Yeni oturum başlatmak için düğmeye basabilirsin.';
+    E('btnMain').innerHTML = '&#8635; Yeni Oturum Başlat';
+    renderStepper();
+  }
+
+  /* ========================================================
+     PIANO KEYBOARD, SVG STAFF & RHYTHM UI
+     ======================================================== */
+  var KEY_MIN = 48; // C3
+  var KEY_MAX = 72; // C5
+
+  function klavyeKur() {
+    var kb = E('kb');
+    if (!kb) return;
+    var whites = [];
+    for (var m = KEY_MIN; m <= KEY_MAX; m++) {
+      var pc = m % 12;
+      if ([1, 3, 6, 8, 10].indexOf(pc) === -1) whites.push(m);
+    }
+    var wPct = 100 / whites.length;
+    var html = '';
+    var whiteIndex = {};
+    for (var i = 0; i < whites.length; i++) {
+      whiteIndex[whites[i]] = i;
+      html += '<div class="wk" data-m="' + whites[i] + '" style="left:' + (i * wPct) + '%;width:' + wPct + '%"><span>' + midiName(whites[i]) + '</span></div>';
+    }
+    for (var m2 = KEY_MIN; m2 <= KEY_MAX; m2++) {
+      var pc2 = m2 % 12;
+      if ([1, 3, 6, 8, 10].indexOf(pc2) !== -1) {
+        var leftIdx = whiteIndex[m2 - 1];
+        if (leftIdx !== undefined) {
+          html += '<div class="bk" data-m="' + m2 + '" style="left:' + ((leftIdx + 0.66) * wPct) + '%;width:' + (wPct * 0.68) + '%"><span>' + NOTE_TR[pc2] + '</span></div>';
+        }
+      }
+    }
+    kb.innerHTML = html;
+    kb.querySelectorAll('[data-m]').forEach(function(el) {
+      el.onclick = function() {
+        var note = +el.getAttribute('data-m');
+        piano(note, ac().currentTime + 0.01, 0.7, 0.4);
+        el.classList.add('hit');
+        setTimeout(function() { el.classList.remove('hit'); }, 300);
+      };
+    });
+  }
+
+  function clearKeyHit() {
+    E('kb').querySelectorAll('.hit').forEach(function(k) { k.classList.remove('hit'); });
+  }
+  function highlightKeyHit(notes) {
+    clearKeyHit();
+    for (var i = 0; i < notes.length; i++) {
+      var el = E('kb').querySelector('[data-m="' + notes[i] + '"]');
+      if (el) el.classList.add('hit');
+    }
+  }
+  function clearKeySaid() {
+    E('kb').querySelectorAll('.said').forEach(function(k) { k.classList.remove('said'); });
+  }
+  function highlightKeySaid(midi) {
+    clearKeySaid();
+    var el = E('kb').querySelector('[data-m="' + midi + '"]');
+    if (el) el.classList.add('said');
+  }
+
+  function porteCiz(list) {
+    var w = 640, h = 110;
+    var lines = '';
+    for (var i = 0; i < 5; i++) {
+      var y = 26 + i * 12;
+      lines += '<line x1="20" y1="' + y + '" x2="' + (w - 20) + '" y2="' + y + '" stroke="#cbd5e1" stroke-width="1.2"/>';
+    }
+    var notesSvg = '';
+    var stepX = (w - 80) / list.length;
+    for (var k = 0; k < list.length; k++) {
+      var x = 55 + k * stepX;
+      var yPos = Math.max(16, Math.min(92, 86 - (list[k].midi - 57) * 3.5));
+      notesSvg += '<ellipse cx="' + x + '" cy="' + yPos + '" rx="6.5" ry="5" fill="#1d4ed8"/>';
+      notesSvg += '<line x1="' + (x + 6) + '" y1="' + yPos + '" x2="' + (x + 6) + '" y2="' + (yPos - 24) + '" stroke="#1d4ed8" stroke-width="1.6"/>';
+      if (k > 0 && k % 2 === 0) {
+        notesSvg += '<line x1="' + (x - stepX / 2) + '" y1="26" x2="' + (x - stepX / 2) + '" y2="74" stroke="#94a3b8" stroke-width="1"/>';
+      }
+    }
+    E('roll').innerHTML =
+      '<div style="background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:8px">' +
+        '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;display:block">' + lines + notesSvg + '</svg>' +
+      '</div>';
+  }
+
+  function renderRhythmBox(listening) {
+    if (!S.soru || S.soru.tur !== 'ritim') return;
+    var symbols = S.soru.beats.map(function(b, idx) {
+      var sep = (idx === Math.floor(S.soru.beats.length / 2)) ? ' | ' : ' ';
+      return (idx > 0 ? sep : '') + (b === 1 ? '●' : '·');
+    }).join('');
+    E('roll').innerHTML =
+      '<div class="rhy-box">' +
+        '<div class="c-mut" style="font-size:12px;font-weight:700">' + S.soru.meter + '</div>' +
+        '<div class="rhy-row">' + symbols + '</div>' +
+        '<div id="rhyTapCount" class="c-mut" style="font-size:13px">' + S.rhyTaps.length + ' / ' + S.soru.totalHits + ' vuruş</div>' +
+        (listening ? '<button class="tap-pad" id="btnTapRhy">&#9995; VUR (El Çırpma / Dokun)</button>' : '') +
+      '</div>';
+    var tapBtn = E('btnTapRhy');
+    if (tapBtn) {
+      tapBtn.onpointerdown = function(ev) {
+        ev.preventDefault();
+        recordRhythmTap();
+      };
+    }
+  }
+
+  /* ========================================================
+     STAGE 1: HISTORY (LOCALSTORAGE)
+     ======================================================== */
+  function loadHist() {
+    try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function saveHist(entry) {
+    try {
+      var list = loadHist();
+      list.unshift(entry);
+      localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, 6)));
+      renderHist();
+    } catch (e) {}
+  }
+  function renderHist() {
+    var box = E('histList');
+    if (!box) return;
+    var list = loadHist();
+    if (!list.length) {
+      box.innerHTML = '<span class="c-mut">Henüz tamamlanmış oturum yok.</span>';
+      return;
+    }
+    box.innerHTML = list.map(function(h) {
+      var ok = h.score >= 50;
+      return '<div class="hist-item"><span><b>' + h.mod.toUpperCase() + '</b> <small class="c-mut">' + h.date + '</small></span><span class="' + (ok ? 'c-ok' : 'c-bad') + '"><b>' + h.score + 'p</b></span></div>';
+    }).join('');
+  }
+
+  /* ========================================================
+     STAGE 2: DATA (10 LESSONS, 40 QUESTIONS, 32 FLASHCARDS)
+     ======================================================== */
+  var S2_CATS = [
+    { id: 'all', label: 'Tüm Konular' },
+    { id: 'akustik', label: 'Akustik & Psikoakustik' },
+    { id: 'titresim', label: 'Titreşim & Dalga Mekaniği' },
+    { id: 'mikrofon', label: 'Mikrofonlar & Koro Kaydı' },
+    { id: 'dijital', label: 'Dijital Ses & DAW' },
+    { id: 'miks', label: 'Miks, EQ & Dinamik İşlemciler' },
+    { id: 'surround', label: '5.1 Surround (AES AESTD1001)' },
+    { id: 'elektronik', label: 'Temel Ses Elektroniği' },
+    { id: 'sentez', label: 'Sentez, MIDI & Teori' }
+  ];
+
+  var S2_LESSONS = [
+    {
+      id: 'u1', cat: 'akustik',
+      title: '1. Sesin Fiziksel Özellikleri, Dalga Boyu ve Desibel',
+      sub: 'Hız, frekans, periyot, faz, ters kare yasası ve dB ölçekleri',
+      src: 'Ufuk Önen · Howard & Angus (Acoustics and Psychoacoustics)',
+      body:
+        '<h5>Temel Dalga İlişkileri</h5>' +
+        '<ul>' +
+          '<li>Ses mekanik bir boyuna (longitudinal) dalgadır; boşlukta yayılmaz. 20 °C havada hızı yaklaşık <b>343 m/s</b> (21 °C’de ~344 m/s) civarındadır.</li>' +
+          '<li>İnsan işitme aralığı teorik olarak <b>20 Hz – 20.000 Hz (20 kHz)</b> kabul edilir.</li>' +
+          '<li><b>Faz (Phase):</b> Aynı frekans ve genlikte iki dalga 180° ters fazda birleşirse birbirini tamamen sönümler (phase cancellation).</li>' +
+        '</ul>' +
+        '<div class="formula-box"><b>λ = c / f</b> (Dalga Boyu) &nbsp;|&nbsp; <b>T = 1 / f</b> (Periyot)<br><b>c ≈ 331.4 + 0.6 × T(°C)</b> &nbsp;|&nbsp; Ters Kare Yasası: Mesafe 2 katına çıkınca <b>−6 dB SPL</b></div>' +
+        '<h5>Desibel (dB) Türleri</h5>' +
+        '<ul>' +
+          '<li><b>dB SPL:</b> Akustik ses basıncı (0 dB SPL = 20 µPa işitme eşiği).</li>' +
+          '<li><b>dBu / dBV:</b> Analog elektriksel referanslar (+4 dBu profesyonel, −10 dBV tüketici seviyesi).</li>' +
+          '<li><b>dBFS:</b> Dijital tam ölçek; maksimum tepe noktası <b>0 dBFS</b>’tir, üzeri clipping (kırpılma) oluşturur.</li>' +
+        '</ul>'
+    },
+    {
+      id: 'u2', cat: 'akustik',
+      title: '2. Psikoakustik: Eş-Gürlük, Maskeleme ve Haas Etkisi',
+      sub: 'Fletcher-Munson eğrileri, kritik bantlar, ITD/ILD ve öncelik etkisi',
+      src: 'Howard & Angus — Acoustics and Psychoacoustics (5th Ed.)',
+      body:
+        '<h5>İşitme Algısı ve Eş-Gürlük (Equal Loudness)</h5>' +
+        '<ul>' +
+          '<li><b>Fletcher-Munson (ISO 226):</b> İnsan kulağı düşük ses seviyelerinde bas ve tizlere karşı duyarsızdır; en hassas olduğu bölge <b>2–5 kHz</b> (kulak kanalı rezonansı) aralığıdır.</li>' +
+          '<li><b>Frekans Maskelemesi:</b> Güçlü bir ses, kendisine yakın frekanstaki (özellikle daha yüksek frekanstaki) zayıf sesi örter. MP3/AAC kayıplı sıkıştırma algoritmaları bu prensibe dayanır.</li>' +
+          '<li><b>Haas (Precedence) Etkisi:</b> İki benzer ses arasında yaklaşık <b>1–35 ms</b> gecikme varsa beyin bunları tek ses olarak algılar ve yönü ilk gelen sese göre belirler.</li>' +
+          '<li><b>Lokalizasyon:</b> Düşük frekanslarda zaman farkı (<b>ITD</b>), yüksek frekanslarda kafa gölgesine bağlı seviye farkı (<b>ILD</b>) etkilidir.</li>' +
+        '</ul>'
+    },
+    {
+      id: 'u3', cat: 'akustik',
+      title: '3. Oda Akustiği: RT60, Sabine Formülü ve Oda Modları',
+      sub: 'Yankılanma süresi, duran dalgalar, yutma ve difüzyon',
+      src: 'Howard & Angus · Ufuk Önen · Huber & Runstein',
+      body:
+        '<h5>Yankılanma (RT60) ve Oda Modları</h5>' +
+        '<ul>' +
+          '<li><b>RT60:</b> Ses kaynağı sustuktan sonra ses basıncının <b>60 dB</b> düşmesi için geçen süredir.</li>' +
+          '<li><b>Duran Dalgalar (Standing Waves / Room Modes):</b> Paralel duvarlar arasında belirli frekanslarda birikme ve iptal oluşur. En güçlü modlar <b>aksiyel (eksenel)</b> modlardır.</li>' +
+          '<li><b>Akustik Düzenleme:</b> Gözenekli yutucular (taş yünü/cam yünü) orta-tizleri, <b>Bas Tuzakları (Bass Traps)</b> köşelerde biriken düşük frekansları, <b>Difüzörler</b> ise enerjiyi öldürmeden homojen dağıtır.</li>' +
+        '</ul>' +
+        '<div class="formula-box"><b>RT60 ≈ 0.161 × V / A</b> (Sabine Formülü · V: hacim m³, A: toplam yutma)<br><b>f_n = n × c / (2 × L)</b> (Paralel duvar aksiyel mod frekansı)</div>'
+    },
+    {
+      id: 'u4', cat: 'titresim',
+      title: '4. Titreşim Mekaniği, Harmonikler ve Rezonans',
+      sub: 'Basit harmonik hareket, sönümleme, serbest/zorlanmış titreşim',
+      src: 'R. G. Manley — Fundamentals of Vibration Study',
+      body:
+        '<h5>Mekanik Titreşim ve Doğal Frekans</h5>' +
+        '<ul>' +
+          '<li><b>Basit Harmonik Hareket (SHM):</b> Geri çağırıcı kuvvetin yer değiştirmeyle orantılı olduğu sinüzoidal salınımdır.</li>' +
+          '<li><b>Rezonans:</b> Dışarıdan uygulanan zorlayıcı frekans, sistemin doğal frekansıyla (f₀) eşleştiğinde genlik maksimuma ulaşır.</li>' +
+          '<li><b>Sönümleme (Damping):</b> Sistemin titreşim enerjisini ısıya dönüştürerek sönümlemesidir; rezonans tepesini yumuşatır.</li>' +
+          '<li><b>Harmonik Seri:</b> Temel frekansın (f₁) tam sayı katları (2f₁, 3f₁, 4f₁...) enstrümanın tınısını (timbre) belirler.</li>' +
+        '</ul>' +
+        '<div class="formula-box"><b>f₀ = (1 / 2π) × √(k / m)</b> (Yay-kütle doğal frekansı)<br><b>Tel Frekansı: f = (1 / 2L) × √(T / μ)</b></div>'
+    },
+    {
+      id: 'u5', cat: 'mikrofon',
+      title: '5. Mikrofon Türleri, Polar Paternler ve Stereo Teknikler',
+      sub: 'Dinamik, kondenser, şerit; XY, ORTF, AB, Decca Tree ve koro kaydı',
+      src: 'Ufuk Önen · Kirsi Ihalainen (Methods of Choir Recording) · Huber',
+      body:
+        '<h5>Dönüştürücü Türleri &amp; Polar Desenler</h5>' +
+        '<ul>' +
+          '<li><b>Dinamik (Hareketli Bobin):</b> Sağlam, yüksek SPL’e dayanıklı, phantom power (+48V) gerektirmez.</li>' +
+          '<li><b>Kondenser (Kapasitif):</b> İnce diyafram, hızlı transient tepkisi, <b>+48V Phantom Power</b> gerektirir.</li>' +
+          '<li><b>Şerit (Ribbon):</b> Doğal <b>Figure-8 (Çift Yönlü)</b> desen, sıcak üst frekanslar; pasif şeritlere +48V verilmemelidir.</li>' +
+          '<li><b>Yakınlık Etkisi (Proximity Effect):</b> Yönlü (kardioid, figure-8) mikrofonlarda kaynağa yaklaştıkça bas frekanslar artar. Omnidirectional mikrofonlarda görülmez.</li>' +
+        '</ul>' +
+        '<h5>Stereo ve Koro Kayıt Teknikleri</h5>' +
+        '<ul>' +
+          '<li><b>X/Y (Coincident):</b> İki kardioid kapsül üst üste (90°–135°). Mono uyumluluğu mükemmeldir, faz sorunu yaratmaz.</li>' +
+          '<li><b>ORTF:</b> 17 cm aralık, 110° açı (iki kardioid). İnsan kulağına yakın doğal stereo imaj verir.</li>' +
+          '<li><b>A/B (Spaced Pair) &amp; Decca Tree:</b> İki veya üç omni mikrofonla geniş mekan ve koro derinliği yakalanır; <b>3:1 Kuralı</b> faz çakışmasını önlemek için uygulanır.</li>' +
+        '</ul>'
+    },
+    {
+      id: 'u6', cat: 'dijital',
+      title: '6. Dijital Ses: Nyquist Teoremi, Bit Derinliği ve Gecikme',
+      sub: 'PCM örnekleme, aliasing, quantization, dither ve DAW buffer',
+      src: 'Huber & Runstein · Watkinson (Know It All) · Ufuk Önen',
+      body:
+        '<h5>Örnekleme (Sampling) ve Bit Derinliği</h5>' +
+        '<ul>' +
+          '<li><b>Nyquist-Shannon Teoremi:</b> Bir sesin hatasız kaydedilmesi için örnekleme hızı (Sample Rate), en yüksek frekansın en az <b>2 katı</b> olmalıdır (20 kHz için &ge; 40 kHz → CD standardı 44.1 kHz).</li>' +
+          '<li><b>Aliasing:</b> Nyquist sınırını aşan frekansların yanlış alt frekans olarak katlanmasıdır; A/D öncesi <b>Anti-Aliasing Low-Pass Filtre</b> ile önlenir.</li>' +
+          '<li><b>Bit Derinliği:</b> Dinamik alanı belirler (her bit ≈ 6 dB). 16-bit ≈ <b>96 dB</b>, 24-bit ≈ <b>144 dB</b>.</li>' +
+          '<li><b>Dither:</b> Bit derinliği düşürülürken (24→16 bit) oluşan kuantalama gürültüsünü maskelemek için eklenen çok düşük seviyeli rastgele gürültüdür.</li>' +
+          '<li><b>Buffer Size:</b> Kayıt sırasında düşük (64–128 sample → az gecikme), miks sırasında yüksek (512–1024 sample → rahat CPU) seçilir.</li>' +
+        '</ul>' +
+        '<div class="formula-box"><b>Nyquist Frekansı = fs / 2</b> &nbsp;|&nbsp; <b>Dinamik Alan ≈ 6.02 × N + 1.76 dB</b><br><b>Tek Yön Gecikme (ms) = (Buffer / SampleRate) × 1000</b></div>'
+    },
+    {
+      id: 'u7', cat: 'miks',
+      title: '7. Miks Temelleri: EQ, Kompresör, Reverb ve Mastering',
+      sub: 'Filtre türleri, dinamik işlemciler, LUFS ve kazanç aşamalandırma',
+      src: 'Mixing Ustası Ol · Huber & Runstein · Ufuk Önen',
+      body:
+        '<h5>Ekolayzır (EQ) ve Dinamik İşlemciler</h5>' +
+        '<ul>' +
+          '<li><b>Filtreler:</b> High-Pass (HPF) alt frekansları keser (vokal çamurluğunu temizler), Low-Pass (LPF) üst frekansları keser; Parametrik EQ’da <b>Frekans, Gain ve Q (bant genişliği)</b> kontrol edilir.</li>' +
+          '<li><b>Kompresör Parametreleri:</b> Threshold (eşik), Ratio (oran), Attack (devreye girme süresi), Release (bırakma süresi), Make-up Gain.</li>' +
+          '<li><b>Limiter:</b> Oranı 10:1 ve üzeri (∞:1) olan, tepe noktalarının belirlenen tavanı aşmasını engelleyen işlemcidir.</li>' +
+          '<li><b>Insert vs. Send/Return:</b> EQ ve kompresör genelde <b>Insert</b> (seri), Reverb ve Delay ise ortak alan ve kuru/ıslak dengesi için <b>Aux Send/Return</b> (paralel) bağlanır.</li>' +
+          '<li><b>Mastering &amp; LUFS:</b> Dijital platformlar (Spotify, Apple Music vb.) gürlüğü entegre <b>LUFS</b> (genellikle −14 LUFS civarı) ve True Peak (−1 dBTP) ile ölçer.</li>' +
+        '</ul>'
+    },
+    {
+      id: 'u8', cat: 'surround',
+      title: '8. Çok Kanallı Ses &amp; 5.1 Surround Sistemler (AES AESTD1001)',
+      sub: 'ITU-R BS.775 hoparlör yerleşimi, LFE kanalı ve bas yönetimi',
+      src: 'AES Technical Council — AESTD1001 (Multichannel Surround Sound)',
+      body:
+        '<h5>5.1 Hoparlör Dizilimi (ITU-R BS.775)</h5>' +
+        '<ul>' +
+          '<li><b>5 Tam Bant Kanal:</b> Sol (L: −30°), Merkez (C: 0°), Sağ (R: +30°), Sol Surround (LS: −110°), Sağ Surround (RS: +110°).</li>' +
+          '<li><b>.1 (LFE — Low Frequency Effects):</b> Yalnızca düşük frekans efektleri (genellikle <b>120 Hz altı</b>) taşıyan bant-sınırlı kanaldır; mikste diğer kanallara göre <b>+10 dB in-band gain</b> ile kalibre edilir.</li>' +
+          '<li><b>Eşit Mesafe &amp; Gecikme:</b> Tüm ana hoparlörler dinleme noktasına eşit uzaklıkta bir çember üzerinde olmalıdır; mesafe farkı varsa akustik gecikme (delay) ile telafi edilir.</li>' +
+          '<li><b>Bas Yönetimi (Bass Management):</b> Küçük uydu hoparlörlerin çalamadığı alt frekansları (örn. 80 Hz altı) subwoofer’a yönlendiren crossover sistemidir.</li>' +
+        '</ul>'
+    },
+    {
+      id: 'u9', cat: 'elektronik',
+      title: '9. Temel Ses Elektroniği: Ohm Yasası, Empedans ve Dengeli Hat',
+      sub: 'Gerilim, akım, güç, CMRR, XLR/TRS bağlantılar ve OP-AMP',
+      src: 'Audio Engineering: Know It All (Self, Brice, Duncan) · Ufuk Önen',
+      body:
+        '<h5>Elektriksel Temeller ve Bağlantılar</h5>' +
+        '<ul>' +
+          '<li><b>Ohm Yasası &amp; Güç:</b> V = I × R ve P = V × I = I² × R. Hoparlör empedansı (4 Ω, 8 Ω) akım çekişini belirler.</li>' +
+          '<li><b>Empedans Köprüleme (Bridging):</b> Ses cihazlarında giriş empedansı, kaynak çıkış empedansından en az <b>10 kat büyük</b> olmalıdır (örneğin 150 Ω mikrofon → 1.5–2 kΩ preamp girişi).</li>' +
+          '<li><b>Dengeli (Balanced) Kablo (XLR / TRS):</b> Sıcak (+), Soğuk (−, ters faz) ve Toprak (Ground) taşır. Diferansiyel girişte soğuk hat tekrar çevrilir; kabloya dışarıdan giren ortak gürültü faz iptaliyle yok edilir (<b>CMRR</b>).</li>' +
+          '<li><b>Dengesiz (Unbalanced) Kablo (TS / RCA):</b> Kısa mesafelerde (gitar, ev hi-fi) kullanılır; uzun mesafede gürültüye açıktır. <b>DI Box</b> yüksek empedanslı dengesiz sinyali düşük empedanslı dengeli mikrofon seviyesine çevirir.</li>' +
+        '</ul>' +
+        '<div class="formula-box"><b>V = I × R</b> &nbsp;|&nbsp; <b>P = V × I</b> &nbsp;|&nbsp; XLR Pinleri: <b>1=Ground, 2=Hot (+), 3=Cold (−)</b></div>'
+    },
+    {
+      id: 'u10', cat: 'sentez',
+      title: '10. Sentez Yöntemleri, ADSR, MIDI ve Müzik Teorisi Özeti',
+      sub: 'Subtractive, FM, Wavetable, ADSR zarfı, MIDI CC ve tempo terimleri',
+      src: 'DAW, Tempo, Artikülasyon & Sentez Ders Notları · Ufuk Önen',
+      body:
+        '<h5>Ses Sentezi ve MIDI</h5>' +
+        '<ul>' +
+          '<li><b>Eksiltmeli (Subtractive) Sentez:</b> Harmonikçe zengin dalga (sawtooth, square) üretilir ve <b>filtre (LPF/HPF)</b> ile şekillendirilir.</li>' +
+          '<li><b>Toplamalı (Additive) &amp; FM Sentez:</b> Sinüs dalgalarının toplanması (Additive) veya bir taşıyıcı osilatörün modülatörle frekans modülasyonu (FM) ile metalik/çan benzeri tınılar üretilir.</li>' +
+          '<li><b>ADSR Zarfı:</b> <b>Attack</b> (süre), <b>Decay</b> (süre), <b>Sustain</b> (seviye) ve <b>Release</b> (süre) parametreleriyle genlik veya filtre hareketi kontrol edilir.</li>' +
+          '<li><b>MIDI 1.0:</b> Ses dalgası değil performans verisi taşır; <b>16 kanal</b> ve <b>0–127 (7-bit)</b> nota, velocity ve CC çözünürlüğü sunar.</li>' +
+        '</ul>'
+    }
+  ];
+
+  var S2_QUESTIONS = [
+    // AKUSTİK & PSİKOAKUSTİK
+    { cat: 'akustik', q: '20 °C sıcaklıkta sesin havadaki yayılma hızı yaklaşık kaç m/s’dir?', opts: ['150 m/s', '343 m/s', '680 m/s', '1480 m/s'], ans: 1, exp: 'Sesin 20 °C havadaki hızı yaklaşık 343 m/s’dir (c ≈ 331.4 + 0.6 × T).' },
+    { cat: 'akustik', q: 'Frekansı 100 Hz olan bir ses dalgasının 340 m/s hızdaki dalga boyu (λ) kaç metredir?', opts: ['0.34 m', '1.7 m', '3.4 m', '34 m'], ans: 2, exp: 'λ = c / f = 340 / 100 = 3.4 metre.' },
+    { cat: 'akustik', q: 'Açık alanda bir noktasal ses kaynağından uzaklık 2 katına çıkarıldığında ses basınç seviyesi (SPL) kaç dB düşer?', opts: ['−3 dB', '−6 dB', '−10 dB', '−12 dB'], ans: 1, exp: 'Ters Kare Yasası’na göre açık alanda mesafe iki katına çıktığında ses basıncı 6 dB azalır.' },
+    { cat: 'akustik', q: 'Fletcher-Munson (ISO 226) eş-gürlük eğrilerine göre insan kulağının en hassas olduğu frekans aralığı hangisidir?', opts: ['20–80 Hz', '200–500 Hz', '2–5 kHz', '14–20 kHz'], ans: 2, exp: 'Dış kulak kanalı rezonansı nedeniyle insan kulağı özellikle 2–5 kHz aralığında en yüksek hassasiyete sahiptir.' },
+    { cat: 'akustik', q: 'Aynı sesin iki kopyası arasında yaklaşık 5–30 ms gecikme olduğunda beynin bunları tek ses algılayıp yönü ilk gelene göre belirlemesine ne ad verilir?', opts: ['Doppler Etkisi', 'Haas (Öncelik) Etkisi', 'Tarak Filtreleme (Comb Filtering)', 'Yakınlık Etkisi'], ans: 1, exp: 'Haas (Precedence) etkisi, 1–35 ms aralığındaki erken yansımaların tek ses olarak birleşip ilk gelen kaynağa lokalize edilmesidir.' },
+    { cat: 'akustik', q: 'Bir odada ses kaynağı sustuktan sonra ses seviyesinin 60 dB düşmesi için geçen süreye ne denir?', opts: ['Pre-delay', 'RT60', 'Attack', 'ITD'], ans: 1, exp: 'RT60 (Reverberation Time), ses basıncının 60 dB sönümlenme süresidir ve Sabine formülüyle yaklaşık hesaplanır.' },
+    { cat: 'akustik', q: 'Aynı frekans ve genlikteki iki sinüs dalgası aralarında 180° faz farkıyla toplandığında ne gerçekleşir?', opts: ['Genlik +6 dB artar', 'Tam faz iptali (sessizlik) oluşur', 'Frekans iki katına çıkar', 'Yalnızca tizler artar'], ans: 1, exp: '180° ters fazdaki özdeş dalgalar birbirini tamamen sönümler (destructive interference).' },
+    { cat: 'akustik', q: 'MP3 ve AAC gibi kayıplı ses sıkıştırma algoritmaları temel olarak hangi psikoakustik olgudan yararlanır?', opts: ['Frekans ve zamansal maskeleme', 'Ters kare yasası', 'Sabine yankılanması', 'Nyquist katlanması'], ans: 0, exp: 'Psikoakustik maskeleme sayesinde güçlü bir sesin örttüğü duyulmayan bileşenler veri akışından atılır.' },
+
+    // TİTREŞİM & DALGA MEKANİĞİ
+    { cat: 'titresim', q: 'Dışarıdan uygulanan periyodik bir kuvvetin frekansı sistemin doğal frekansına eşit olduğunda oluşan yüksek genlikli salınıma ne ad verilir?', opts: ['Sönümleme', 'Rezonans', 'Kırınım', 'Kuantalama'], ans: 1, exp: 'Zorlayıcı frekans sistemin doğal frekansıyla (f₀) çakıştığında rezonans meydana gelir.' },
+    { cat: 'titresim', q: 'Temel frekansı (f₁) 110 Hz olan bir telin 3. harmoniği kaç Hz’dir?', opts: ['220 Hz', '330 Hz', '440 Hz', '660 Hz'], ans: 1, exp: 'n’inci harmonik f_n = n × f₁ formülüyle bulunur: 3 × 110 = 330 Hz.' },
+    { cat: 'titresim', q: 'Bir telin gerginliği sabit tutulup uzunluğu yarıya indirilirse temel frekansı nasıl değişir?', opts: ['Yarıya düşer', 'Değişmez', 'İki katına çıkar (1 oktav tizleşir)', 'Dört katına çıkar'], ans: 2, exp: 'f = (1 / 2L) √(T / μ) bağıntısına göre uzunluk yarıya inerse frekans 2 katına çıkar.' },
+    { cat: 'titresim', q: 'Titreşim sistemlerinde sönümlemenin (damping) temel etkisi nedir?', opts: ['Doğal frekansı sonsuza çıkarır', 'Titreşim enerjisini ısıya dönüştürerek rezonans tepesini azaltır', 'Sadece yüksek harmonikleri artırır', 'Ses hızını iki katına çıkarır'], ans: 1, exp: 'Sönümleme, mekanik enerjiyi dağıtarak rezonans genliğini sınırlar ve salınımın durmasını sağlar.' },
+
+    // MİKROFONLAR & KORO KAYDI
+    { cat: 'mikrofon', q: 'Hangi mikrofon türü çalışmak için genellikle +48V Phantom Power (hayalet güç) gerektirir?', opts: ['Dinamik hareketli bobin', 'Pasif şerit (ribbon)', 'Kondenser (kapasitif)', 'Karbon mikrofon'], ans: 2, exp: 'Kondenser mikrofonlar dahili ön yükselteç devresi ve kapsül polarizasyonu için +48V Phantom Power kullanır.' },
+    { cat: 'mikrofon', q: 'Yönlü (kardioid veya figure-8) bir mikrofona ses kaynağı çok yaklaştığında bas frekansların artmasına ne ad verilir?', opts: ['Haas etkisi', 'Yakınlık etkisi (Proximity effect)', 'Comb filtering', 'Maskeleme'], ans: 1, exp: 'Basınç gradyanı prensibiyle çalışan yönlü mikrofonlarda kaynağa yaklaştıkça düşük frekanslar belirginleşir.' },
+    { cat: 'mikrofon', q: 'Hangi polar desene sahip mikrofonlarda yakınlık etkisi (proximity effect) görülmez?', opts: ['Kardioid', 'Süperkardioid', 'Figure-8', 'Omnidirectional (Çok yönlü)'], ans: 3, exp: 'Omnidirectional mikrofonlar yalnızca basınç dönüştürücüsü olarak çalıştığı için yakınlık etkisi göstermez.' },
+    { cat: 'mikrofon', q: 'ORTF stereo mikrofonlama tekniğinde iki kardioid mikrofon arasındaki mesafe ve açı nedir?', opts: ['0 cm · 90°', '17 cm · 110°', '50 cm · 180°', '2 m · 0°'], ans: 1, exp: 'Fransız yayın kurumu ORTF standardı 17 cm kapsül aralığı ve 110° açı kullanır.' },
+    { cat: 'mikrofon', q: 'Mono toplandığında faz iptali riski en düşük (mono uyumluluğu en yüksek) stereo kayıt tekniği hangisidir?', opts: ['Geniş A/B (Spaced Pair)', 'X/Y (Coincident)', 'Decca Tree', 'Oda kenarı omni çifti'], ans: 1, exp: 'X/Y tekniğinde kapsüller aynı dikey eksende (çakışık) olduğu için zaman farkı ve faz iptali oluşmaz.' },
+    { cat: 'mikrofon', q: 'Çoklu mikrofon kurulumlarında (örneğin koro veya orkestra kaydında) faz çakışmasını azaltmak için uygulanan 3:1 kuralı neyi ifade eder?', opts: ['Mikrofon sayısı kaynağın 3 katı olmalıdır', 'İki mikrofon arası mesafe, mikrofon-kaynak mesafesinin en az 3 katı olmalıdır', 'Kazanç 3 dB’den fazla açılmamalıdır', 'Her 3 korist için 1 dinamik mikrofon konur'], ans: 1, exp: '3:1 kuralı, komşu mikrofonun diğer kaynağın sesini yeterince zayıf almasını sağlayarak comb filtering’i azaltır.' },
+
+    // DİJİTAL SES & DAW
+    { cat: 'dijital', q: 'Nyquist-Shannon teoremine göre 48 kHz örnekleme hızında hatasız temsil edilebilecek en yüksek frekans kaç kHz’dir?', opts: ['12 kHz', '24 kHz', '48 kHz', '96 kHz'], ans: 1, exp: 'Nyquist frekansı örnekleme hızının yarısıdır: 48 / 2 = 24 kHz.' },
+    { cat: 'dijital', q: '24-bit doğrusal PCM dijital sesin teorik dinamik alanı yaklaşık kaç dB’dir?', opts: ['48 dB', '96 dB', '144 dB', '192 dB'], ans: 2, exp: 'Her bit yaklaşık 6.02 dB dinamik alan sağlar (24 × 6.02 ≈ 144 dB).' },
+    { cat: 'dijital', q: 'Bit derinliği 24-bit’ten 16-bit’e düşürülürken oluşan kuantalama bozulmasını maskelemek için eklenen düşük seviyeli gürültüye ne denir?', opts: ['Aliasing', 'Jitter', 'Dither', 'Clipping'], ans: 2, exp: 'Dither, düşük seviyeli sinyallerdeki harmonik kuantalama bozulmasını zararsız beyaz/şekillendirilmiş gürültüye dönüştürür.' },
+    { cat: 'dijital', q: 'DAW’da canlı vokal veya enstrüman kaydederken kulaklıktaki gecikmeyi (latency) azaltmak için Buffer Size nasıl ayarlanmalıdır?', opts: ['En yüksek değere (2048 sample)', 'Düşük bir değere (64–128 sample)', 'Bit derinliği 8-bit yapılmalıdır', 'Mono’ya çevrilmelidir'], ans: 1, exp: 'Küçük buffer boyutu daha kısa gecikme sağlar; miks aşamasında CPU rahatlığı için buffer yükseltilir.' },
+    { cat: 'dijital', q: 'Dijital ses sistemlerinde maksimum tepe seviyesini ifade eden ve aşıldığında sert kırpılma (clipping) oluşan sınır hangisidir?', opts: ['0 dB SPL', '+4 dBu', '0 dBFS', '−14 LUFS'], ans: 2, exp: 'dBFS (decibels relative to Full Scale) ölçeğinde 0 dBFS tavan değeridir.' },
+    { cat: 'dijital', q: 'A/D dönüştürücü girişinde Nyquist frekansının üzerindeki bileşenlerin yanlış alt frekans olarak kaydedilmesine (katlanmasına) ne denir?', opts: ['Aliasing', 'Dithering', 'Headroom', 'Latency'], ans: 0, exp: 'Aliasing, anti-aliasing alçak geçiren filtre kullanılmadığında yüksek frekansların spektruma geri katlanmasıdır.' },
+
+    // MİKS, EQ & DİNAMİK
+    { cat: 'miks', q: 'Bir vokal kaydındaki mikrofon ayağı titreşimlerini ve 80 Hz altındaki gereksiz uğultuyu temizlemek için hangi filtre kullanılır?', opts: ['Low-Pass Filter (LPF)', 'High-Pass Filter (HPF)', 'Notch Filter', 'All-Pass Filter'], ans: 1, exp: 'High-Pass (Low-Cut) filtre belirli bir kesim frekansının altındaki bas bileşenleri zayıflatır.' },
+    { cat: 'miks', q: 'Parametrik bir ekolayzırda seçilen frekans bandının genişliğini (darlığını veya yayvanlığını) belirleyen parametre hangisidir?', opts: ['Threshold', 'Ratio', 'Q faktörü', 'Release'], ans: 2, exp: 'Yüksek Q değeri dar bir frekans bandı (cerrahi kesim), düşük Q değeri ise geniş ve müzikal bir eğri oluşturur.' },
+    { cat: 'miks', q: 'Bir kompresörde sinyal eşiği (Threshold) geçtikten sonra kazanç azaltmanın ne kadar hızlı devreye gireceğini belirleyen parametre hangisidir?', opts: ['Attack', 'Release', 'Knee', 'Make-up Gain'], ans: 0, exp: 'Attack süresi kısa tutulursa enstrümanın vurucu başlangıcı (transient) bastırılır; uzun tutulursa transient korunur.' },
+    { cat: 'miks', q: 'Reverb ve Delay gibi zaman tabanlı efektlerin birden fazla kanal tarafından ortak kullanılması için en verimli yönlendirme hangisidir?', opts: ['Her kanala ayrı Insert', 'Aux Send / Return (Paralel)', 'Master fader sonrası', 'Preamp girişi'], ans: 1, exp: 'Aux Send/Return ile birden fazla enstrüman aynı sanal mekanı paylaşır, kuru sinyal bozulmaz ve CPU tasarrufu sağlanır.' },
+    { cat: 'miks', q: 'Modern dijital yayın platformlarında (Spotify, Apple Music vb.) parçaların algılanan ortalama gürlüğünü ölçmek için kullanılan standart birim hangisidir?', opts: ['dBu', 'LUFS', 'Ohm', 'PPM'], ans: 1, exp: 'LUFS (Loudness Units relative to Full Scale), insan işitmesine göre ağırlıklandırılmış (K-weighting) gürlük ölçüsüdür.' },
+
+    // 5.1 SURROUND (AES AESTD1001)
+    { cat: 'surround', q: 'ITU-R BS.775 ve AES AESTD1001 standardına göre 5.1 surround sistemde ön Sol (L) ve Sağ (R) hoparlörler merkez eksene göre kaç derecede konumlandırılır?', opts: ['±15°', '±30°', '±60°', '±90°'], ans: 1, exp: '5.1 sistemde L ve R hoparlörler ±30°, Center 0°, Surround (LS/RS) ise ±110° (±100°–120°) açıda yerleştirilir.' },
+    { cat: 'surround', q: '5.1 surround sistemdeki “.1” (LFE — Low Frequency Effects) kanalı miks/oynatım kalibrasyonunda diğer tam bant kanallara göre kaç dB in-band kazanç avantajına sahiptir?', opts: ['0 dB', '+3 dB', '+6 dB', '+10 dB'], ans: 3, exp: 'AES AESTD1001 ve sinema standartlarına göre LFE kanalı bant-içi +10 dB ekstra kazanç (headroom) ile kalibre edilir.' },
+    { cat: 'surround', q: '5.1 surround sistemde “Bass Management” (Bas Yönetimi) ne işe yarar?', opts: ['Yalnızca merkez kanaldaki diyaloğu yükseltir', 'Küçük uydu hoparlörlerin çalamadığı alt frekansları subwoofer’a yönlendirir', 'Surround hoparlörleri kapatır', 'Örnekleme hızını 96 kHz’e çıkarır'], ans: 1, exp: 'Bas yönetimi, tam bant olmayan hoparlörlerdeki düşük frekansları crossover ile subwoofer’a aktarır.' },
+
+    // TEMEL SES ELEKTRONİĞİ
+    { cat: 'elektronik', q: 'Dengeli (Balanced) XLR bağlantısında 3 pinin uluslararası (AES14) standarda göre eşleşmesi hangisidir?', opts: ['1: Hot, 2: Cold, 3: Ground', '1: Ground, 2: Hot (+), 3: Cold (−)', '1: Cold, 2: Ground, 3: Hot', '1: +48V, 2: Ground, 3: Audio'], ans: 1, exp: 'AES standardına göre XLR’da Pin 1 = Toprak (Shield), Pin 2 = Sıcak (+), Pin 3 = Soğuk (−) olarak bağlanır.' },
+    { cat: 'elektronik', q: 'Dengeli (balanced) kabloların uzun mesafelerde elektromanyetik gürültüyü yok etmesini sağlayan mekanizma nedir?', opts: ['Diferansiyel girişte ortak gürültünün faz iptali (CMRR)', 'Kablonun çok ince olması', 'Sinyalin dijitalleştirilmesi', 'Yüksek empedanslı yükleme'], ans: 0, exp: 'Hot ve Cold hatlara eşit bulaşan parazit, girişteki diferansiyel yükselteçte ters çevrilip toplanınca birbirini iptal eder.' },
+    { cat: 'elektronik', q: '8 Ω empedanslı bir hoparlörün uçlarında 4 V RMS gerilim varsa hoparlörden geçen akım (I) kaç Amper’dir?', opts: ['0.25 A', '0.5 A', '2 A', '32 A'], ans: 1, exp: 'Ohm Yasası: I = V / R = 4 / 8 = 0.5 Amper.' },
+    { cat: 'elektronik', q: 'Elektro gitar gibi yüksek empedanslı (Hi-Z) ve dengesiz bir kaynağı uzun kablo ile mikserin mikrofon girişine bağlamak için hangi cihaz kullanılır?', opts: ['Crossover', 'DI Box (Direct Injection)', 'Patchbay', 'Graphic EQ'], ans: 1, exp: 'DI Box, yüksek empedanslı dengesiz enstrüman sinyalini düşük empedanslı dengeli mikrofon seviyesine dönüştürür.' },
+
+    // SENTEZ, MIDI & TEORİ
+    { cat: 'sentez', q: 'Harmonikçe zengin bir dalga formunu (örneğin testere dişi) alıp filtrelerle belirli frekansları keserek tını oluşturma yöntemine ne denir?', opts: ['Toplamalı (Additive) sentez', 'Eksiltmeli (Subtractive) sentez', 'Granüler sentez', 'Fiziksel modelleme'], ans: 1, exp: 'Klasik analog synthesizer’ların temeli olan eksiltmeli (subtractive) sentezde osilatör → filtre → VCA akışı kullanılır.' },
+    { cat: 'sentez', q: 'Bir synthesizer zarf üretecindeki (ADSR) parametrelerden hangisi zaman (süre) değil, bir genlik/seviye değeridir?', opts: ['Attack', 'Decay', 'Sustain', 'Release'], ans: 2, exp: 'Attack, Decay ve Release süre (ms/sn) belirtirken; Sustain tuş basılı tutulduğundaki sabit seviyeyi ifade eder.' },
+    { cat: 'sentez', q: 'Standart 1.0 MIDI protokolünde tek bir port üzerinden kaç bağımsız kanal ve kaç şiddet (velocity) basamağı iletilebilir?', opts: ['8 kanal · 0–63', '16 kanal · 0–127', '32 kanal · 0–255', '64 kanal · 0–1024'], ans: 1, exp: 'MIDI 1.0, 16 kanal ve 7-bit (0–127 arası 128 basamak) nota/velocity/CC çözünürlüğü sunar.' },
+    { cat: 'sentez', q: 'YTÜ 2. Aşama Müzik Teknolojisi değerlendirmesinde 1. Aşama, Alan Bilgisi Testi ve Eser Teslimi yüzdeleri sırasıyla nasıldır?', opts: ['%30 · %40 · %30', '%10 · %60 · %30', '%20 · %50 · %30', '%50 · %25 · %25'], ans: 1, exp: 'YTÜ kılavuzuna göre genel puan: 1. Aşama %10 + Alan Bilgisi Testi %60 + Eser Teslimi %30 (baraj 60/100).' }
+  ];
+
+  var S2_CARDS = [
+    { cat: 'akustik', t: 'Dalga Boyu (λ)', d: 'λ = c / f. Ses dalgasının bir tam periyotta kat ettiği fiziksel mesafedir. Düşük frekansların dalga boyu uzun, yüksek frekanslarınki kısadır.' },
+    { cat: 'akustik', t: 'Ters Kare Yasası', d: 'Açık alanda noktasal kaynaktan mesafe her 2 katına çıktığında ses basıncı 6 dB SPL azalır.' },
+    { cat: 'akustik', t: 'Fletcher-Munson Eğrileri', d: 'İnsan kulağının farklı ses seviyelerinde frekanslara duyarlılığını gösterir. En yüksek hassasiyet 2–5 kHz aralığındadır.' },
+    { cat: 'akustik', t: 'Haas (Öncelik) Etkisi', d: '1–35 ms gecikmeli yansımaların tek ses olarak algılanıp yönün ilk gelen sese göre belirlenmesi.' },
+    { cat: 'akustik', t: 'RT60 & Sabine Formülü', d: 'Sesin 60 dB sönümlenme süresi: RT60 ≈ 0.161 × V / A (V: hacim, A: toplam yutma).' },
+    { cat: 'akustik', t: 'Comb Filtering (Tarak Filtre)', d: 'Aynı sinyalin çok kısa gecikmeli (1–20 ms) kopyasıyla toplanması sonucu frekans cevabında düzenli çentikler oluşması.' },
+    { cat: 'titresim', t: 'Rezonans', d: 'Zorlayıcı dış frekansın sistemin doğal frekansıyla (f₀) eşleşmesiyle oluşan maksimum genlikli titreşim.' },
+    { cat: 'titresim', t: 'Harmonik Seri', d: 'Temel frekansın (f₁) tam sayı katları (2f₁, 3f₁, 4f₁…). Enstrümanların tını karakterini belirler.' },
+    { cat: 'titresim', t: 'Sönümleme (Damping)', d: 'Titreşim enerjisinin sürtünme/ısı yoluyla dağıtılarak salınımın zamanla durdurulması.' },
+    { cat: 'mikrofon', t: '+48V Phantom Power', d: 'Kondenser mikrofonların kapsül polarizasyonu ve dahili devresi için XLR Pin 2 ve 3 üzerinden gönderilen DC besleme.' },
+    { cat: 'mikrofon', t: 'Yakınlık Etkisi (Proximity)', d: 'Yönlü mikrofonlarda (kardioid, figure-8) kaynağa yaklaştıkça bas frekansların artması. Omni mikrofonlarda oluşmaz.' },
+    { cat: 'mikrofon', t: 'X/Y Stereo Tekniği', d: 'İki yönlü kapsülün aynı noktada (90°–135°) kesiştirilmesi. Mono uyumluluğu en yüksek tekniktir.' },
+    { cat: 'mikrofon', t: 'ORTF Stereo Tekniği', d: 'İki kardioid mikrofonun 17 cm aralık ve 110° açıyla yerleştirilmesi. Doğal insan kulağı perspektifi sunar.' },
+    { cat: 'mikrofon', t: '3:1 Kuralı', d: 'Çoklu mikrofonlamada faz çakışmasını önlemek için mikrofonlar arası mesafenin kaynak mesafesinin en az 3 katı olması.' },
+    { cat: 'mikrofon', t: 'Decca Tree', d: 'Üç adet omnidirectional mikrofonun T şeklinde dizilmesiyle orkestra ve koroda geniş, derin stereo görüntü elde edilen teknik.' },
+    { cat: 'dijital', t: 'Nyquist Teoremi', d: 'Örnekleme hızı (fs), kaydedilecek en yüksek frekansın en az 2 katı olmalıdır (Nyquist = fs / 2).' },
+    { cat: 'dijital', t: 'Aliasing', d: 'Nyquist frekansını aşan bileşenlerin yanlış alt frekans olarak katlanması; anti-aliasing LPF ile engellenir.' },
+    { cat: 'dijital', t: 'Bit Derinliği & Dinamik Alan', d: 'Her bit ≈ 6 dB dinamik alan sağlar. 16-bit ≈ 96 dB (CD), 24-bit ≈ 144 dB (stüdyo).' },
+    { cat: 'dijital', t: 'Dither', d: 'Bit derinliği düşürülürken oluşan kuantalama bozulmasını maskelemek için eklenen çok düşük seviyeli rastgele gürültü.' },
+    { cat: 'dijital', t: 'Buffer Size & Latency', d: 'Düşük buffer (64–128) kayıt sırasında gecikmeyi azaltır; yüksek buffer (512–1024) mikste CPU yükünü rahatlatır.' },
+    { cat: 'miks', t: 'High-Pass Filter (HPF)', d: 'Belirlenen kesim frekansının altındaki basları zayıflatarak miksteki çamurluğu temizler.' },
+    { cat: 'miks', t: 'Kompresör: Attack & Release', d: 'Attack kazanç düşürmenin devreye girme hızı, Release ise sinyal eşik altına indiğinde normale dönme süresidir.' },
+    { cat: 'miks', t: 'Insert vs. Send/Return', d: 'Insert sinyalin %100’ünü seri işler (EQ, Comp); Send/Return paralel çalışır (Reverb, Delay).' },
+    { cat: 'miks', t: 'LUFS & True Peak', d: 'Dijital yayın platformlarının algılanan gürlük ölçüsü (genellikle −14 LUFS, −1 dBTP tavan).' },
+    { cat: 'surround', t: 'ITU-R BS.775 (5.1 Dizilim)', d: 'L (−30°), C (0°), R (+30°), LS (−110°), RS (+110°) ve bant-sınırlı LFE (.1) kanalı.' },
+    { cat: 'surround', t: 'LFE (+10 dB In-Band Gain)', d: '5.1 sistemde 120 Hz altı efektleri taşıyan .1 kanalı, diğer kanallara göre +10 dB kalibrasyon kazancına sahiptir.' },
+    { cat: 'elektronik', t: 'XLR Pin Standardı (AES14)', d: 'Pin 1: Ground (Toprak), Pin 2: Hot (+), Pin 3: Cold (−).' },
+    { cat: 'elektronik', t: 'CMRR (Ortak Mod Bastırma)', d: 'Dengeli hatlarda her iki iletkene eşit bulaşan parazitin diferansiyel girişte faz iptaliyle yok edilme oranı.' },
+    { cat: 'elektronik', t: 'DI Box', d: 'Yüksek empedanslı dengesiz enstrüman sinyalini (Hi-Z) düşük empedanslı dengeli mikrofon seviyesine çevirir.' },
+    { cat: 'elektronik', t: 'Empedans Köprüleme', d: 'En iyi gerilim aktarımı için giriş empedansı, kaynak çıkış empedansının en az 10 katı olmalıdır.' },
+    { cat: 'sentez', t: 'ADSR Zarfı', d: 'Attack (süre), Decay (süre), Sustain (seviye), Release (süre) — sesin zamana bağlı genlik veya filtre şekli.' },
+    { cat: 'sentez', t: 'MIDI Protokolü', d: 'Ses dalgası değil performans verisi taşır: 16 kanal, 0–127 (7-bit) nota, velocity ve CC mesajları.' }
+  ];
+
+  var PROJ_CHECKLIST = [
+    '2 adet özgün çalışma hazırlandı (kayıt/miks/mastering, elektronik kompozisyon veya ses tasarımı).',
+    'Dosyalar Mac ve PC’de VLC Player ile sorunsuz oynatılabilir formatta (önerilen: 44.1 kHz / 24-bit WAV).',
+    'Dosya ve klasör adlarında Türkçe karakter (ğ, ü, ş, ı, ö, ç) ve boşluk kullanılmadı.',
+    'Parçaların başında ve sonunda gereksiz uzun sessizlikler veya ani tıklama (click/pop) yok.',
+    'Dijital kırpılma (0 dBFS clipping) kontrol edildi; True Peak −1.0 dBTP altında.',
+    'Mono uyumluluğu test edildi (faz iptali nedeniyle kaybolan enstrüman/vokal yok).',
+    'Her eser için kısa bir PDF/TXT teknik açıklama (DAW, kullanılan mikrofon/ekipman, senin rolün) eklendi.',
+    'USB bellek hem Mac hem Windows’ta okunabilir exFAT veya FAT32 formatında biçimlendirildi.',
+    'USB bellek içinde sınav dışı gereksiz kişisel dosya bulunmuyor.',
+    'Tüm dosyalar teslim öncesinde başka bir bilgisayarda VLC Player ile açılıp dinlendi.',
+    'Yedek bir USB bellek aynı içerikle hazırlandı.',
+    'Eserlerdeki kayıt, miks ve tasarım kararlarını jüriye 2 dakikada anlatabilecek notlar çıkarıldı.'
+  ];
+
+  var S2_LIBRARY = [
+    {
+      id: 'lib1', cat: 'akustik', badge: 'Temel Türkçe Kaynak',
+      title: 'Ses Kayıt ve Müzik Teknolojileri',
+      author: 'Ufuk Önen',
+      desc: 'YTÜ ve Türkiye’deki tüm müzik teknolojisi sınavlarının başucu kitabı. Ses fiziği, dB, mikrofonlar, mikser akışı, dijital ses, EQ, dinamik işlemciler ve oda akustiğini eksiksiz kapsar.',
+      tags: ['Ses Fiziği', 'Mikrofonlar', 'Dijital Ses', 'Miks & Mastering']
+    },
+    {
+      id: 'lib2', cat: 'akustik', badge: 'PDF · 5th Ed.',
+      title: 'Acoustics and Psychoacoustics',
+      author: 'David M. Howard & Jamie A. S. Angus',
+      desc: 'İnsan işitme sistemi, Fletcher-Munson eş-gürlük eğrileri, kritik bantlar, maskeleme, Haas (öncelik) etkisi, lokalizasyon (ITD/ILD), RT60 ve mimari akustik için akademik referans.',
+      tags: ['Psikoakustik', 'Fletcher-Munson', 'Haas Etkisi', 'RT60 / Sabine']
+    },
+    {
+      id: 'lib3', cat: 'dijital', badge: 'PDF · 6th Ed.',
+      title: 'Modern Recording Techniques',
+      author: 'David Miles Huber & Robert E. Runstein',
+      desc: 'Kayıt stüdyosu mimarisi, sinyal akışı, DAW çalışma mantığı, örnekleme/bit derinliği, MIDI, senkronizasyon, efekt yönlendirmeleri ve modern yapım süreçleri.',
+      tags: ['Stüdyo Akışı', 'DAW & PCM', 'MIDI', 'Kayıt Teknikleri']
+    },
+    {
+      id: 'lib4', cat: 'elektronik', badge: 'PDF · Newnes',
+      title: 'Audio Engineering: Know It All',
+      author: 'Douglas Self, Richard Brice, Ben Duncan, John Watkinson et al.',
+      desc: 'Ses elektroniği, Ohm yasası, OP-AMP devreleri, dengeli/dengesiz hatlar, CMRR, empedans köprüleme, A/D-D/A dönüştürücüler ve dijital sinyal işleme temelleri.',
+      tags: ['Ses Elektroniği', 'CMRR & XLR', 'Empedans', 'Dönüştürücüler']
+    },
+    {
+      id: 'lib5', cat: 'surround', badge: 'PDF · AES Standardı',
+      title: 'AESTD1001 — Multichannel Surround Sound Systems',
+      author: 'AES Technical Council',
+      desc: 'ITU-R BS.775 tabanlı 5.1 surround hoparlör yerleşimi (±30°, 0°, ±110°), LFE (.1) kanalının +10 dB bant-içi kalibrasyonu, zaman hizalama ve bas yönetimi (bass management) standardı.',
+      tags: ['5.1 Surround', 'ITU-R BS.775', 'LFE +10 dB', 'Bas Yönetimi']
+    },
+    {
+      id: 'lib6', cat: 'titresim', badge: 'PDF · Mekanik',
+      title: 'Fundamentals of Vibration Study',
+      author: 'R. G. Manley',
+      desc: 'Basit harmonik hareket (SHM), doğal frekans, serbest ve zorlanmış titreşim, mekanik rezonans, sönümleme (damping) ve tel/hava sütunu harmonik serileri.',
+      tags: ['SHM', 'Rezonans', 'Sönümleme', 'Harmonikler']
+    },
+    {
+      id: 'lib7', cat: 'mikrofon', badge: 'PDF · Kayıt Tezi',
+      title: 'Methods of Choir Recording',
+      author: 'Kirsi Ihalainen',
+      desc: 'Koro ve akustik topluluk kayıtlarında A/B, X/Y, ORTF, Decca Tree kurulumları, 3:1 kuralı, mekan akustiği dengesi ve faz tutarlılığı uygulama rehberi.',
+      tags: ['Koro Kaydı', 'ORTF / X-Y', 'Decca Tree', '3:1 Kuralı']
+    },
+    {
+      id: 'lib8', cat: 'miks', badge: 'PDF · Türkçe Rehber',
+      title: 'Mixing Ustası Ol',
+      author: 'Elektronik Müzik Akademisi',
+      desc: 'Gain staging, parametrik EQ stratejileri, kompresör Attack/Release ayarları, paralel işlemleme, reverb/delay derinlik kurgusu ve LUFS odaklı mastering hazırlığı.',
+      tags: ['EQ & Kompresör', 'Gain Staging', 'Aux Send', 'LUFS']
+    },
+    {
+      id: 'lib9', cat: 'mikrofon', badge: 'PDF · Uygulama',
+      title: 'Mikrofonlama Atlası & Proje Teslim Şablonu',
+      author: 'Serdar Seçme Academy',
+      desc: 'Enstrüman bazlı mikrofon seçimi, polar desen uygulamaları, yakınlık etkisi yönetimi ve profesyonel stüdyo klasör/dosya teslim standartları.',
+      tags: ['Mikrofonlama', 'Polar Desen', 'Teslim Şablonu']
+    },
+    {
+      id: 'lib10', cat: 'sentez', badge: 'PDF · Ders Notları',
+      title: 'DAW, Tempo, Artikülasyon & Sentez Ders Notları',
+      author: 'Müzik Teknolojisi Derleme',
+      desc: 'Subtractive, Additive ve FM sentez yöntemleri, ADSR zarfları, MIDI kanal/CC/velocity yapısı, tempo-ms hesaplamaları ve temel müzik artikülasyon terimleri.',
+      tags: ['Sentez', 'ADSR', 'MIDI 1.0', 'Tempo & Artikülasyon']
+    },
+    {
+      id: 'lib11', cat: 'sentez', badge: 'Resmi Kılavuz',
+      title: 'YTÜ 2026–2027 Ses Sanatları Tasarımı Özel Yetenek Kılavuzu',
+      author: 'Yıldız Teknik Üniversitesi — Sanat ve Tasarım Fakültesi',
+      desc: '1. Aşama Duyuş (%10, baraj 50), 2. Aşama Alan Bilgisi Testi (%60) ve Eser Teslimi (%30, VLC uyumlu USB) sınav kuralları, tarihleri ve puanlama ağırlıkları.',
+      tags: ['YTÜ Sınavı', 'Baraj Kuralları', 'Eser Teslimi']
+    },
+    {
+      id: 'lib12', cat: 'sentez', badge: 'Çalışma Notu',
+      title: 'Temel Müzik Teorisi, Armoni & Solfej Rehberi',
+      author: '1. & 2. Aşama Ortak Hazırlık',
+      desc: 'Aralıklar, majör/minör/eksik/artık üçlüler, yedili akorlar, tonal-makamsal diziler, düz ve aksak (5/8, 7/8, 9/8) ritim kalıpları özeti.',
+      tags: ['Aralıklar', 'Akorlar', 'Makamlar', 'Aksak Ritim']
+    },
+    {
+      id: 'lib13', cat: 'miks', badge: 'PDF · 5th Ed.',
+      title: 'The Mixing Engineer’s Handbook',
+      author: 'Bobby Owsinski',
+      desc: 'Miks dengesi, panoramik yerleşim, frekans bölüştürme, kompresör ve efekt zinciri kurulumu ile profesyonel miks mühendislerinin stüdyo röportajları.',
+      tags: ['Miks Dengesi', 'EQ & Pan', 'Efekt Zinciri', 'Stüdyo Pratiği']
+    },
+    {
+      id: 'lib14', cat: 'miks', badge: 'PDF · 3rd Ed.',
+      title: 'Mastering Audio: The Art and the Science',
+      author: 'Bob Katz',
+      desc: 'K-System gürlük ölçümü, LUFS, dinamik aralık, dither, örnek hızı dönüşümü, faz tutarlılığı ve ticari yayın/albüm mastering standartları.',
+      tags: ['Mastering', 'K-System', 'Dither', 'Dinamik Alan']
+    },
+    {
+      id: 'lib15', cat: 'akustik', badge: 'PDF · 6th Ed.',
+      title: 'Master Handbook of Acoustics',
+      author: 'F. Alton Everest & Ken C. Pohlmann',
+      desc: 'Oda modları, RT60 hesaplamaları, yutucu ve difüzör tasarımı, stüdyo izolasyonu (STC), bas tuzakları ve kontrol odası akustiği için kapsamlı el kitabı.',
+      tags: ['Oda Akustiği', 'Bas Tuzakları', 'Difüzör', 'İzolasyon']
+    },
+    {
+      id: 'lib16', cat: 'akustik', badge: 'PDF · 3rd Ed.',
+      title: 'Sound Reproduction: Loudspeakers and Rooms',
+      author: 'Floyd E. Toole',
+      desc: 'Stüdyo monitörleri, hoparlör yönlülüğü, erken yansımaların algıya etkisi, oda eşitleme ve psikoakustik dinleme testleri üzerine bilimsel referans.',
+      tags: ['Monitörleme', 'Hoparlör', 'Erken Yansıma', 'Psikoakustik']
+    },
+    {
+      id: 'lib17', cat: 'mikrofon', badge: 'PDF · 4th Ed.',
+      title: 'The Recording Engineer’s Handbook',
+      author: 'Bobby Owsinski',
+      desc: 'Vokal, davul, gitar, piyano ve yaylılar için detaylı mikrofon seçimi, konumlandırma şemaları, preamp eşleştirme ve temel kayıt teknikleri.',
+      tags: ['Enstrüman Kaydı', 'Mikrofon Konumu', 'Preamp']
+    },
+    {
+      id: 'lib18', cat: 'miks', badge: 'PDF · 2nd Ed.',
+      title: 'Mixing Secrets for the Small Studio',
+      author: 'Mike Senior',
+      desc: 'Ev ve proje stüdyolarında monitörleme, referans parça kullanımı, yüksek geçiren filtre disiplini, kompresyon ve net miks elde etme yöntemleri.',
+      tags: ['Proje Stüdyosu', 'Referans Miks', 'Kompresyon']
+    },
+    {
+      id: 'lib19', cat: 'elektronik', badge: 'PDF · Yamaha',
+      title: 'Sound Reinforcement Handbook',
+      author: 'Gary Davis & Ralph Jones',
+      desc: 'Canlı ses sistemleri, dB ve güç hesaplamaları, empedans, dengeli hatlar, mikser blok şemaları, crossover, hoparlör dizilimleri ve geri besleme (feedback) kontrolü.',
+      tags: ['Canlı Ses', 'Sinyal Akışı', 'Empedans', 'dB & Güç']
+    },
+    {
+      id: 'lib20', cat: 'sentez', badge: 'PDF · MIT Press',
+      title: 'The Computer Music Tutorial',
+      author: 'Curtis Roads',
+      desc: 'Dijital ses sentezi (Subtractive, Additive, FM, Wavetable, Granüler, Fiziksel Modelleme), DSP filtreleri, MIDI ve bilgisayarlı müzik sistemlerinin ansiklopedik kaynağı.',
+      tags: ['Bilgisayarlı Müzik', 'DSP', 'Granüler & FM', 'Sentez']
+    }
+  ];
+  /* ========================================================
+     STAGE 2: CONTROLLER (STUDY, QUIZ, FLASHCARDS, CALC, PROJECT)
+     ======================================================== */
+  var S2 = {
+    cat: 'all',
+    tab: 'study',
+    quizMode: 'practice', // practice | exam
+    qList: [],
+    qIdx: 0,
+    answers: {},
+    timerSec: 1500,
+    timerId: null,
+    fcIdx: 0,
+    fcFlipped: false
+  };
+
+  function getSet(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { return []; }
+  }
+  function saveSet(key, arr) {
+    try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {}
+  }
+
+  function renderS2Cats() {
+    E('s2TotalQ').textContent = S2_QUESTIONS.length + ' soru';
+    var html = '';
+    for (var i = 0; i < S2_CATS.length; i++) {
+      var c = S2_CATS[i];
+      var cnt = c.id === 'all'
+        ? S2_QUESTIONS.length
+        : S2_QUESTIONS.filter(function(q) { return q.cat === c.id; }).length;
+      html += '<button class="cat-btn' + (S2.cat === c.id ? ' on' : '') + '" data-cat="' + c.id + '">' +
+        '<span>' + c.label + '</span><small>' + cnt + '</small></button>';
+    }
+    E('s2CatList').innerHTML = html;
+    E('s2CatList').querySelectorAll('.cat-btn').forEach(function(btn) {
+      btn.onclick = function() {
+        S2.cat = btn.getAttribute('data-cat');
+        renderS2Cats();
+        renderStudy();
+        renderLibrary();
+        if (S2.quizMode === 'practice') startQuizPractice();
+        S2.fcIdx = 0;
+        S2.fcFlipped = false;
+        renderFlashcard();
+      };
+    });
+  }
+
+  function switchS2Tab(tab) {
+    S2.tab = tab;
+    E('s2Tabs').querySelectorAll('.tab').forEach(function(b) {
+      b.classList.toggle('on', b.getAttribute('data-s2tab') === tab);
+    });
+    E('s2PanelStudy').style.display = tab === 'study' ? 'block' : 'none';
+    E('s2PanelQuiz').style.display = tab === 'quiz' ? 'block' : 'none';
+    E('s2PanelCards').style.display = tab === 'cards' ? 'block' : 'none';
+    E('s2PanelCalc').style.display = tab === 'calc' ? 'block' : 'none';
+    E('s2PanelProject').style.display = tab === 'project' ? 'block' : 'none';
+    E('s2PanelLibrary').style.display = tab === 'library' ? 'block' : 'none';
+  }
+
+  /* --- Study Guide --- */
+  var studyAllOpen = false;
+  function renderStudy() {
+    var readList = getSet(READ_KEY);
+    var q = (E('studySearch').value || '').trim().toLowerCase();
+    var filtered = S2_LESSONS.filter(function(u) {
+      if (S2.cat !== 'all' && u.cat !== S2.cat) return false;
+      if (!q) return true;
+      return (u.title + ' ' + u.sub + ' ' + u.body + ' ' + u.src).toLowerCase().indexOf(q) !== -1;
+    });
+
+    E('studyProgTxt').textContent = readList.length + ' / ' + S2_LESSONS.length + ' ünite okundu';
+    E('studyBar').style.width = ((readList.length / S2_LESSONS.length) * 100) + '%';
+
+    if (!filtered.length) {
+      E('studyList').innerHTML = '<div class="hint" style="text-align:center;padding:24px">Aramana uygun konu başlığı bulunamadı.</div>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < filtered.length; i++) {
+      var u = filtered[i];
+      var isRead = readList.indexOf(u.id) !== -1;
+      var openCls = studyAllOpen ? ' open' : '';
+      html +=
+        '<div class="lesson-card' + (isRead ? ' read' : '') + openCls + '" data-uid="' + u.id + '">' +
+          '<button class="lesson-head" type="button">' +
+            '<div class="lesson-title-wrap"><b>' + u.title + '</b><small>' + u.sub + '</small></div>' +
+            '<span class="chip ' + (isRead ? 'ok' : '') + '">' + (isRead ? '✓ Okundu' : 'Aç') + '</span>' +
+          '</button>' +
+          '<div class="lesson-body">' +
+            u.body +
+            '<div class="lesson-footer">' +
+              '<span class="lesson-src">Kaynak: ' + u.src + '</span>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+                '<button class="btn sm" data-read="' + u.id + '">' + (isRead ? 'Okundu işaretini kaldır' : '✓ Okundu işaretle') + '</button>' +
+                '<button class="btn sm go" data-testcat="' + u.cat + '">Bu Konudan Test Çöz &rarr;</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }
+    E('studyList').innerHTML = html;
+
+    E('studyList').querySelectorAll('.lesson-head').forEach(function(h) {
+      h.onclick = function() {
+        h.parentElement.classList.toggle('open');
+      };
+    });
+    E('studyList').querySelectorAll('[data-read]').forEach(function(btn) {
+      btn.onclick = function() {
+        var uid = btn.getAttribute('data-read');
+        var list = getSet(READ_KEY);
+        var idx = list.indexOf(uid);
+        if (idx === -1) list.push(uid); else list.splice(idx, 1);
+        saveSet(READ_KEY, list);
+        renderStudy();
+      };
+    });
+    E('studyList').querySelectorAll('[data-testcat]').forEach(function(btn) {
+      btn.onclick = function() {
+        S2.cat = btn.getAttribute('data-testcat');
+        renderS2Cats();
+        startQuizPractice();
+        switchS2Tab('quiz');
+      };
+    });
+  }
+
+  /* --- Quiz --- */
+  function stopExamTimer() {
+    if (S2.timerId) { clearInterval(S2.timerId); S2.timerId = null; }
+  }
+
+  function startQuizPractice() {
+    stopExamTimer();
+    S2.quizMode = 'practice';
+    S2.qList = S2.cat === 'all'
+      ? S2_QUESTIONS.slice()
+      : S2_QUESTIONS.filter(function(q) { return q.cat === S2.cat; });
+    S2.qIdx = 0;
+    S2.answers = {};
+    E('s2Timer').style.display = 'none';
+    E('s2FinishExam').style.display = 'none';
+    E('s2ModePill').textContent = 'KONU ÇALIŞMASI';
+    E('s2ModePill').className = 'phase-pill play';
+    E('s2QuizResult').style.display = 'none';
+    E('s2QuizBody').style.display = 'block';
+    renderQuizQuestion();
+  }
+
+  function startQuizExam() {
+    stopExamTimer();
+    S2.quizMode = 'exam';
+    S2.qList = shuffleArr(S2_QUESTIONS).slice(0, 25);
+    S2.qIdx = 0;
+    S2.answers = {};
+    S2.timerSec = 25 * 60;
+    E('s2Timer').style.display = 'inline-block';
+    E('s2FinishExam').style.display = 'inline-flex';
+    E('s2ModePill').textContent = 'YTÜ DENEME SINAVI';
+    E('s2ModePill').className = 'phase-pill eval';
+    E('s2QuizResult').style.display = 'none';
+    E('s2QuizBody').style.display = 'block';
+    updateExamTimerUI();
+    S2.timerId = setInterval(function() {
+      S2.timerSec--;
+      updateExamTimerUI();
+      if (S2.timerSec <= 0) finishQuizExam();
+    }, 1000);
+    renderQuizQuestion();
+  }
+
+  function updateExamTimerUI() {
+    var m = Math.floor(S2.timerSec / 60);
+    var s = S2.timerSec % 60;
+    E('s2Timer').textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function renderQuizQuestion() {
+    if (!S2.qList.length) return;
+    var q = S2.qList[S2.qIdx];
+    var total = S2.qList.length;
+    var catObj = S2_CATS.filter(function(c) { return c.id === q.cat; })[0];
+
+    E('s2QNo').textContent = 'Soru ' + (S2.qIdx + 1) + ' / ' + total;
+    E('s2CatBadge').textContent = catObj ? catObj.label : q.cat;
+    E('s2Bar').style.width = (((S2.qIdx + 1) / total) * 100) + '%';
+
+    var correctCount = 0;
+    var stepHtml = '';
+    for (var i = 0; i < total; i++) {
+      var ans = S2.answers[i];
+      var cls = 'step-pill';
+      if (i === S2.qIdx) cls += ' cur';
+      else if (ans !== undefined) {
+        if (S2.quizMode === 'exam') cls += ' warn';
+        else cls += (ans === S2.qList[i].ans ? ' ok' : ' bad');
+      }
+      if (ans !== undefined && ans === S2.qList[i].ans) correctCount++;
+      stepHtml += '<span class="' + cls + '" data-sq="' + i + '">' + (i + 1) + '</span>';
+    }
+    E('s2Stepper').innerHTML = stepHtml;
+    E('s2Stepper').querySelectorAll('[data-sq]').forEach(function(el) {
+      el.onclick = function() {
+        S2.qIdx = +el.getAttribute('data-sq');
+        renderQuizQuestion();
+      };
+    });
+
+    E('s2Score').textContent = S2.quizMode === 'exam'
+      ? (Object.keys(S2.answers).length + ' / ' + total + ' işaretlendi')
+      : (correctCount + ' doğru');
+
+    E('s2QText').textContent = q.q;
+    var chosen = S2.answers[S2.qIdx];
+    var letters = ['A', 'B', 'C', 'D'];
+    var optHtml = '';
+    for (var k = 0; k < q.opts.length; k++) {
+      var ocls = 'opt-btn';
+      if (chosen !== undefined) {
+        if (S2.quizMode === 'exam') {
+          if (chosen === k) ocls += ' selected';
+        } else {
+          if (k === q.ans) ocls += ' correct';
+          else if (chosen === k) ocls += ' wrong';
+        }
+      }
+      optHtml += '<button class="' + ocls + '" data-opt="' + k + '"><span class="opt-letter">' + letters[k] + '</span><span>' + q.opts[k] + '</span></button>';
+    }
+    E('s2Opts').innerHTML = optHtml;
+    E('s2Opts').querySelectorAll('[data-opt]').forEach(function(btn) {
+      btn.onclick = function() {
+        var optIdx = +btn.getAttribute('data-opt');
+        if (S2.quizMode === 'practice' && S2.answers[S2.qIdx] !== undefined) return;
+        S2.answers[S2.qIdx] = optIdx;
+        renderQuizQuestion();
+      };
+    });
+
+    var expEl = E('s2Exp');
+    if (S2.quizMode === 'practice' && chosen !== undefined) {
+      expEl.innerHTML = '<b>' + (chosen === q.ans ? '✓ Doğru!' : '✕ Yanlış.') + '</b> ' + q.exp;
+      expEl.classList.add('show');
+    } else {
+      expEl.classList.remove('show');
+    }
+  }
+
+  function finishQuizExam() {
+    stopExamTimer();
+    var total = S2.qList.length;
+    var ok = 0, wrong = 0, blank = 0;
+    var rows = '';
+    for (var i = 0; i < total; i++) {
+      var q = S2.qList[i];
+      var a = S2.answers[i];
+      var st = '';
+      if (a === undefined) { blank++; st = '<span class="c-mut">Boş</span>'; }
+      else if (a === q.ans) { ok++; st = '<span class="c-ok">Doğru</span>'; }
+      else { wrong++; st = '<span class="c-bad">Yanlış</span>'; }
+      rows += '<tr><td>' + (i + 1) + '. ' + q.q.slice(0, 62) + '…</td><td>' + st + '</td><td>' + q.opts[q.ans] + '</td></tr>';
+    }
+    var score = Math.round((ok / total) * 100);
+    var stats = getSet(S2STAT_KEY);
+    stats.unshift({ date: new Date().toLocaleDateString('tr-TR'), score: score, ok: ok, total: total });
+    saveSet(S2STAT_KEY, stats.slice(0, 8));
+    renderS2Stats();
+
+    E('s2QuizBody').style.display = 'none';
+    E('s2FinishExam').style.display = 'none';
+    E('s2QuizResult').style.display = 'block';
+    E('s2QuizResult').innerHTML =
+      '<div style="text-align:center;padding:12px 0">' +
+        '<div class="res-score ' + (score >= 60 ? 'c-ok' : 'c-bad') + '">' + score + ' / 100</div>' +
+        '<div class="chip ' + (score >= 60 ? 'ok' : 'bad') + '">' + ok + ' Doğru · ' + wrong + ' Yanlış · ' + blank + ' Boş</div>' +
+      '</div>' +
+      '<table><tr><th>Soru</th><th>Durum</th><th>Doğru Cevap</th></tr>' + rows + '</table>';
+  }
+
+  function renderS2Stats() {
+    var stats = getSet(S2STAT_KEY);
+    if (!stats.length) {
+      E('s2StatsBox').textContent = 'Henüz çözülmüş deneme sınavı yok. 25 soruluk YTÜ Deneme Sınavını başlatabilirsin.';
+      return;
+    }
+    var avg = Math.round(stats.reduce(function(a, b) { return a + b.score; }, 0) / stats.length);
+    E('s2StatsBox').innerHTML =
+      '<div>Çözülen deneme: <b>' + stats.length + '</b> &middot; Ortalama: <b class="' + (avg >= 60 ? 'c-ok' : 'c-warn') + '">' + avg + ' / 100</b></div>' +
+      '<div style="margin-top:6px">' + stats.slice(0, 4).map(function(s) {
+        return '<div class="hist-item"><span>' + s.date + ' (' + s.ok + '/' + s.total + ')</span><b class="' + (s.score >= 60 ? 'c-ok' : 'c-bad') + '">' + s.score + 'p</b></div>';
+      }).join('') + '</div>';
+  }
+
+  /* --- Flashcards --- */
+  function getFilteredCards() {
+    var known = getSet(FC_KEY);
+    var onlyUnk = E('fcOnlyUnknown').checked;
+    return S2_CARDS.filter(function(c) {
+      if (S2.cat !== 'all' && c.cat !== S2.cat) return false;
+      if (onlyUnk && known.indexOf(c.t) !== -1) return false;
+      return true;
+    });
+  }
+
+  function renderFlashcard() {
+    var list = getFilteredCards();
+    var known = getSet(FC_KEY);
+    E('fcKnown').textContent = known.length + ' / ' + S2_CARDS.length + ' öğrenildi';
+    E('fcBar').style.width = ((known.length / S2_CARDS.length) * 100) + '%';
+
+    if (!list.length) {
+      E('fcPos').textContent = '0 / 0';
+      E('fcCat').textContent = 'Tamamlandı';
+      E('fcTerm').textContent = 'Bu filtrede bekleyen kart yok!';
+      E('fcDef').style.display = 'none';
+      E('fcHint').textContent = 'Filtreyi kaldırarak tüm kartları tekrar edebilirsin.';
+      return;
+    }
+    if (S2.fcIdx >= list.length) S2.fcIdx = 0;
+    if (S2.fcIdx < 0) S2.fcIdx = list.length - 1;
+    var c = list[S2.fcIdx];
+    var catObj = S2_CATS.filter(function(x) { return x.id === c.cat; })[0];
+
+    E('fcPos').textContent = 'Kart ' + (S2.fcIdx + 1) + ' / ' + list.length;
+    E('fcCat').textContent = catObj ? catObj.label : c.cat;
+    E('fcCard').classList.toggle('flipped', S2.fcFlipped);
+    E('fcSideLabel').textContent = S2.fcFlipped ? 'AÇIKLAMA / TANIM' : 'KAVRAM / TERİM';
+    E('fcTerm').style.display = S2.fcFlipped ? 'none' : 'block';
+    E('fcDef').style.display = S2.fcFlipped ? 'block' : 'none';
+    E('fcTerm').textContent = c.t;
+    E('fcDef').textContent = c.d;
+    E('fcHint').textContent = S2.fcFlipped ? 'Ön yüze dönmek için tıkla' : 'Cevabı görmek için karta tıkla';
+  }
+
+  /* --- Calculators --- */
+  function updateCalcs() {
+    // 1. Wave
+    var f = Math.max(1, +E('cFreq').value || 1000);
+    var temp = +E('cTemp').value || 21;
+    var c = 331.4 + 0.6 * temp;
+    var lam = c / f;
+    var per = 1000 / f;
+    E('cOutWave').innerHTML =
+      'Ses hızı (c): <b>' + c.toFixed(1) + ' m/s</b><br>' +
+      'Dalga boyu (&lambda;): <b>' + (lam >= 1 ? lam.toFixed(2) + ' m' : (lam * 100).toFixed(1) + ' cm') + '</b><br>' +
+      'Periyot (T): <b>' + per.toFixed(3) + ' ms</b>';
+
+    // 2. Delay
+    var bpm = Math.max(30, +E('cBpm').value || 120);
+    var qMs = 60000 / bpm;
+    E('cOutDelay').innerHTML =
+      '1/4 (Dörtlük): <b>' + qMs.toFixed(1) + ' ms</b><br>' +
+      '1/8 (Sekizlik): <b>' + (qMs / 2).toFixed(1) + ' ms</b> &middot; Noktalı 1/8: <b>' + (qMs * 0.75).toFixed(1) + ' ms</b><br>' +
+      '1/16 (Onaltılık): <b>' + (qMs / 4).toFixed(1) + ' ms</b> &middot; 1/8 Triole: <b>' + (qMs / 3).toFixed(1) + ' ms</b>';
+
+    // 3. Latency
+    var buf = +E('cBuf').value || 128;
+    var sr = (+E('cSr').value || 48) * 1000;
+    var oneWay = (buf / sr) * 1000;
+    E('cOutLat').innerHTML =
+      'Tek yön gecikme: <b>' + oneWay.toFixed(2) + ' ms</b><br>' +
+      'Gidiş-Dönüş (Round-trip ~2× + A/D): <b>' + (oneWay * 2 + 1.2).toFixed(2) + ' ms</b>';
+
+    // 4. Bit Depth & WAV Size
+    var bit = +E('cBit').value || 16;
+    var mins = Math.max(0.5, +E('cMin').value || 3);
+    var dr = 6.02 * bit + 1.76;
+    var bytes = 44100 * (bit / 8) * 2 * (mins * 60);
+    var mb = bytes / (1024 * 1024);
+    E('cOutBit').innerHTML =
+      'Teorik Dinamik Alan: <b>' + dr.toFixed(1) + ' dB</b><br>' +
+      'Stereo 44.1 kHz WAV Boyutu (' + mins + ' dk): <b>' + mb.toFixed(1) + ' MB</b>';
+
+    // 5. SPL & Room Mode
+    var spl1 = +E('cSpl1').value || 100;
+    var dist = Math.max(0.5, +E('cDist').value || 4);
+    var spl2 = spl1 - 20 * Math.log10(dist);
+    var room = Math.max(1, +E('cRoom').value || 4);
+    var m1 = c / (2 * room);
+    E('cOutAcoust').innerHTML =
+      dist + ' m mesafede seviye: <b>' + spl2.toFixed(1) + ' dB SPL</b> (Kayıp: ' + (spl2 - spl1).toFixed(1) + ' dB)<br>' +
+      room + ' m duvar aksiyel modları: <b>1. mod ' + m1.toFixed(1) + ' Hz</b> · 2. mod ' + (m1 * 2).toFixed(1) + ' Hz · 3. mod ' + (m1 * 3).toFixed(1) + ' Hz';
+  }
+
+  /* --- Project Delivery --- */
+  function slugify(str) {
+    var map = { 'ç':'c','Ç':'C','ğ':'g','Ğ':'G','ı':'i','İ':'I','ö':'o','Ö':'O','ş':'s','Ş':'S','ü':'u','Ü':'U' };
+    return (str || '').replace(/[çÇğĞıİöÖşŞüÜ]/g, function(ch) { return map[ch] || ch; })
+      .replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'Aday';
+  }
+
+  function updateProjectTree() {
+    var nm = slugify(E('pName').value || 'Ad_Soyad');
+    var sg = slugify(E('pSong').value || 'Eser_01');
+    E('pTreePreview').innerHTML =
+      '<span>USB_YTU_2026_' + nm + '/</span>\n' +
+      '├── 01_' + nm + '_' + sg + '_44k24b.wav\n' +
+      '├── 02_' + nm + '_Eser_02_44k24b.wav\n' +
+      '└── ' + nm + '_Teknik_Aciklama.pdf';
+  }
+
+  function renderProjectChecks() {
+    var checked = getSet(PROJ_KEY);
+    E('projProgBadge').textContent = checked.length + ' / ' + PROJ_CHECKLIST.length + ' hazır';
+    E('pCheckList').innerHTML = PROJ_CHECKLIST.map(function(txt, i) {
+      var isDone = checked.indexOf(i) !== -1;
+      return '<label class="check-item' + (isDone ? ' done' : '') + '">' +
+        '<input type="checkbox" data-pchk="' + i + '"' + (isDone ? ' checked' : '') + '>' +
+        '<span>' + txt + '</span></label>';
+    }).join('');
+    E('pCheckList').querySelectorAll('[data-pchk]').forEach(function(cb) {
+      cb.onchange = function() {
+        var idx = +cb.getAttribute('data-pchk');
+        var list = getSet(PROJ_KEY);
+        var pos = list.indexOf(idx);
+        if (cb.checked && pos === -1) list.push(idx);
+        if (!cb.checked && pos !== -1) list.splice(pos, 1);
+        saveSet(PROJ_KEY, list);
+        renderProjectChecks();
+      };
+    });
+  }
+
+  /* --- Source Library (Kütüphane) --- */
+  function getAllLibraryItems() {
+    var custom = getSet(LIB_CUSTOM_KEY);
+    return S2_LIBRARY.concat(custom);
+  }
+
+  function renderLibrary() {
+    var allItems = getAllLibraryItems();
+    var readList = getSet(LIB_READ_KEY);
+    var q = (E('libSearch').value || '').trim().toLowerCase();
+
+    var sideCount = E('sidebarLibCount');
+    if (sideCount) sideCount.textContent = 'Kaynak Kütüphanesi (' + allItems.length + ' PDF)';
+
+    var sideList = E('sidebarLibList');
+    if (sideList) {
+      sideList.innerHTML = allItems.map(function(item) {
+        return '<li>' + (item.author ? item.author + ' — ' : '') + '<b>' + item.title + '</b></li>';
+      }).join('');
+    }
+
+    E('libProgTxt').textContent = readList.length + ' / ' + allItems.length + ' kaynak incelendi';
+    E('libBar').style.width = allItems.length ? ((readList.length / allItems.length) * 100) + '%' : '0%';
+
+    var filtered = allItems.filter(function(item) {
+      if (S2.cat !== 'all' && item.cat !== S2.cat) return false;
+      if (!q) return true;
+      var hay = (item.title + ' ' + item.author + ' ' + item.desc + ' ' + (item.tags || []).join(' ')).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+
+    if (!filtered.length) {
+      E('libGrid').innerHTML = '<div class="hint" style="grid-column:1/-1;text-align:center;padding:24px">Bu filtreye uygun PDF kaynağı bulunamadı.</div>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < filtered.length; i++) {
+      var it = filtered[i];
+      var isRead = readList.indexOf(it.id) !== -1;
+      var tagsHtml = (it.tags || []).map(function(t) { return '<span class="lib-tag">' + t + '</span>'; }).join('');
+      html +=
+        '<div class="lib-card' + (isRead ? ' read' : '') + '">' +
+          '<div>' +
+            '<div class="lib-head">' +
+              '<div>' +
+                '<div class="lib-title">' + it.title + '</div>' +
+                '<div class="lib-author">' + (it.author || 'Kişisel PDF') + '</div>' +
+              '</div>' +
+              '<span class="chip ' + (isRead ? 'ok' : '') + '">' + (it.badge || 'PDF') + '</span>' +
+            '</div>' +
+            '<p class="lib-desc" style="margin-top:8px">' + (it.desc || '') + '</p>' +
+          '</div>' +
+          '<div>' +
+            (tagsHtml ? '<div class="lib-tags" style="margin-bottom:9px">' + tagsHtml + '</div>' : '') +
+            '<div class="lib-actions">' +
+              '<button class="btn sm" data-libread="' + it.id + '">' + (isRead ? '✓ İncelendi' : 'İncelendi işaretle') + '</button>' +
+              '<div style="display:flex;gap:5px">' +
+                (it.custom ? '<button class="btn sm danger" data-libdel="' + it.id + '">Sil</button>' : '') +
+                '<button class="btn sm go" data-libquiz="' + it.cat + '">Test Çöz &rarr;</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }
+    E('libGrid').innerHTML = html;
+
+    E('libGrid').querySelectorAll('[data-libread]').forEach(function(btn) {
+      btn.onclick = function() {
+        var id = btn.getAttribute('data-libread');
+        var list = getSet(LIB_READ_KEY);
+        var idx = list.indexOf(id);
+        if (idx === -1) list.push(id); else list.splice(idx, 1);
+        saveSet(LIB_READ_KEY, list);
+        renderLibrary();
+      };
+    });
+
+    E('libGrid').querySelectorAll('[data-libdel]').forEach(function(btn) {
+      btn.onclick = function() {
+        var id = btn.getAttribute('data-libdel');
+        var custom = getSet(LIB_CUSTOM_KEY).filter(function(x) { return x.id !== id; });
+        saveSet(LIB_CUSTOM_KEY, custom);
+        renderLibrary();
+        showToast('Özel kaynak kütüphaneden kaldırıldı.');
+      };
+    });
+
+    E('libGrid').querySelectorAll('[data-libquiz]').forEach(function(btn) {
+      btn.onclick = function() {
+        S2.cat = btn.getAttribute('data-libquiz');
+        renderS2Cats();
+        startQuizPractice();
+        switchS2Tab('quiz');
+      };
+    });
+  }
+
+  function initStage2() {
+    renderS2Cats();
+    renderStudy();
+    startQuizPractice();
+    renderS2Stats();
+    renderFlashcard();
+    updateCalcs();
+    updateProjectTree();
+    renderProjectChecks();
+    renderLibrary();
+
+    E('s2Tabs').querySelectorAll('.tab').forEach(function(btn) {
+      btn.onclick = function() { switchS2Tab(btn.getAttribute('data-s2tab')); };
+    });
+
+    E('studySearch').oninput = renderStudy;
+    E('studyExpandAll').onclick = function() {
+      studyAllOpen = !studyAllOpen;
+      renderStudy();
+    };
+
+    E('btnOpenLibSide').onclick = function() { switchS2Tab('library'); };
+    E('libSearch').oninput = renderLibrary;
+    E('libToggleAdd').onclick = function() { E('libAddBox').classList.toggle('open'); };
+    E('libCancelAdd').onclick = function() { E('libAddBox').classList.remove('open'); };
+    E('libSaveAdd').onclick = function() {
+      var title = (E('libNewTitle').value || '').trim();
+      if (!title) { showToast('Lütfen PDF / kitap adını gir.'); return; }
+      var custom = getSet(LIB_CUSTOM_KEY);
+      custom.unshift({
+        id: 'clib_' + Date.now(),
+        custom: true,
+        badge: 'Özel PDF',
+        title: title,
+        author: (E('libNewAuthor').value || '').trim() || 'Kişisel Kaynak',
+        cat: E('libNewCat').value || 'akustik',
+        desc: (E('libNewDesc').value || '').trim() || 'Kullanıcı tarafından kütüphaneye eklendi.',
+        tags: ['Özel Not']
+      });
+      saveSet(LIB_CUSTOM_KEY, custom);
+      E('libNewTitle').value = '';
+      E('libNewAuthor').value = '';
+      E('libNewDesc').value = '';
+      E('libAddBox').classList.remove('open');
+      renderLibrary();
+      showToast('Kaynak kütüphaneye eklendi!');
+    };
+
+    E('s2BtnStartExam').onclick = startQuizExam;
+    E('s2BtnPractice').onclick = startQuizPractice;
+    E('s2FinishExam').onclick = finishQuizExam;
+    E('s2Prev').onclick = function() {
+      if (S2.qIdx > 0) { S2.qIdx--; renderQuizQuestion(); }
+    };
+    E('s2Next').onclick = function() {
+      if (S2.qIdx + 1 < S2.qList.length) { S2.qIdx++; renderQuizQuestion(); }
+      else if (S2.quizMode === 'exam') finishQuizExam();
+    };
+    E('s2Shuffle').onclick = function() {
+      S2.qList = shuffleArr(S2.qList);
+      S2.qIdx = 0;
+      S2.answers = {};
+      renderQuizQuestion();
+      showToast('Sorular karıştırıldı.');
+    };
+    E('s2ClearStats').onclick = function() {
+      saveSet(S2STAT_KEY, []);
+      renderS2Stats();
+    };
+
+    E('fcCard').onclick = function() {
+      S2.fcFlipped = !S2.fcFlipped;
+      renderFlashcard();
+    };
+    E('fcPrev').onclick = function() { S2.fcIdx--; S2.fcFlipped = false; renderFlashcard(); };
+    E('fcNext').onclick = function() { S2.fcIdx++; S2.fcFlipped = false; renderFlashcard(); };
+    E('fcOnlyUnknown').onchange = function() { S2.fcIdx = 0; S2.fcFlipped = false; renderFlashcard(); };
+    E('fcMarkKnown').onclick = function() {
+      var list = getFilteredCards();
+      if (!list.length) return;
+      var term = list[S2.fcIdx].t;
+      var k = getSet(FC_KEY);
+      if (k.indexOf(term) === -1) k.push(term);
+      saveSet(FC_KEY, k);
+      S2.fcIdx++;
+      S2.fcFlipped = false;
+      renderFlashcard();
+    };
+    E('fcMarkUnknown').onclick = function() {
+      var list = getFilteredCards();
+      if (!list.length) return;
+      var term = list[S2.fcIdx].t;
+      var k = getSet(FC_KEY).filter(function(x) { return x !== term; });
+      saveSet(FC_KEY, k);
+      S2.fcIdx++;
+      S2.fcFlipped = false;
+      renderFlashcard();
+    };
+
+    ['cFreq', 'cTemp', 'cBpm', 'cBuf', 'cSr', 'cBit', 'cMin', 'cSpl1', 'cDist', 'cRoom'].forEach(function(id) {
+      E(id).oninput = updateCalcs;
+      E(id).onchange = updateCalcs;
+    });
+
+    E('pName').oninput = updateProjectTree;
+    E('pSong').oninput = updateProjectTree;
+    E('pCopyBtn').onclick = function() {
+      var nm = slugify(E('pName').value || 'Ad_Soyad');
+      var sg = slugify(E('pSong').value || 'Eser_01');
+      var txt = '01_' + nm + '_' + sg + '_44k24b.wav';
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Kopyalandı: ' + txt); } catch (e) {}
+      document.body.removeChild(ta);
+    };
+    E('pResetChecks').onclick = function() {
+      saveSet(PROJ_KEY, []);
+      renderProjectChecks();
+    };
+  }
+
+  /* ========================================================
+     STAGE SWITCHER, PWA & INIT
+     ======================================================== */
+  function setupPWA() {
+    try {
+      var c = document.createElement('canvas');
+      c.width = 180; c.height = 180;
+      var ctx = c.getContext('2d');
+      var grd = ctx.createLinearGradient(0, 0, 180, 180);
+      grd.addColorStop(0, '#1d4ed8');
+      grd.addColorStop(1, '#2563eb');
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, 180, 180);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 96px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('♫', 90, 96);
+      c.toBlob(function(blob) {
+        if (!blob) return;
+        var link = document.createElement('link');
+        link.rel = 'apple-touch-icon';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      }, 'image/png');
+
+      var manifest = {
+        name: 'Duyuş & Müzik Teknolojileri Atölyesi',
+        short_name: 'Duyuş Atölyesi',
+        display: 'standalone',
+        background_color: '#f3f6fb',
+        theme_color: '#1d4ed8'
+      };
+      var mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      var mLink = document.createElement('link');
+      mLink.rel = 'manifest';
+      mLink.href = URL.createObjectURL(mBlob);
+      document.head.appendChild(mLink);
+    } catch (e) {}
+
+    var unlockAudio = function() {
+      try { ac(); } catch (e) {}
+      window.removeEventListener('touchstart', unlockAudio, true);
+      window.removeEventListener('pointerdown', unlockAudio, true);
+    };
+    window.addEventListener('touchstart', unlockAudio, true);
+    window.addEventListener('pointerdown', unlockAudio, true);
+  }
+
+  function init() {
+    setupPWA();
+    klavyeKur();
+    renderHist();
+
+    E('navStage1').onclick = function() {
+      E('navStage1').classList.add('on');
+      E('navStage2').classList.remove('on');
+      E('stage1View').style.display = 'grid';
+      E('stage2View').style.display = 'none';
+      E('stage1Shortcuts').style.display = 'flex';
+    };
+
+    E('navStage2').onclick = function() {
+      E('navStage2').classList.add('on');
+      E('navStage1').classList.remove('on');
+      E('stage1View').style.display = 'none';
+      E('stage2View').style.display = 'grid';
+      E('stage1Shortcuts').style.display = 'none';
+    };
+
+    E('micBtn').onclick = function() {
+      if (MIC) { mikKapat(); return; }
+      mikAc().catch(function(err) {
+        E('stage').innerHTML = '<span class="c-bad">Mikrofon açılamadı (' + err + ').</span>';
+      });
+    };
+
+    E('btnMain').onclick = anaButon;
+    E('btnHear').onclick = function() {
+      if (S.asama === 1 || S.asama === 5) return;
+      S.sessionActive = true;
+      S.paused = false;
+      soruCalVeDinle();
+    };
+    E('btnStop').onclick = dinlemeBitir;
+    E('btnSkip').onclick = function() { sonrakiSoru(S.sessionActive && !S.paused); };
+    E('btnNext').onclick = function() { sonrakiSoru(S.sessionActive && !S.paused); };
+    E('btnReset').onclick = function() { modSec(S.mod); };
+
+    E('btnAns').onclick = function() {
+      if (S.sessionActive && !S.paused) pauseAutoFlow('Cevap görüntülendiği için akış duraklatıldı.');
+      cevapGoster(null);
+    };
+
+    E('btnArp').onclick = function() {
+      if (!S.soru || !S.soru.notes) return;
+      if (S.sessionActive && !S.paused) pauseAutoFlow('Arpej dinlendiği için akış duraklatıldı.');
+      playArpeggio(S.soru.notes, 0.45);
+    };
+
+    E('btnPlaySung').onclick = function() {
+      if (!S.sungNotes.length) return;
+      if (S.sessionActive && !S.paused) pauseAutoFlow('Söylediğin notalar çalındığı için akış duraklatıldı.');
+      playArpeggio(S.sungNotes, 0.45);
+    };
+
+    E('btnRefA4').onclick = function() {
+      var c = ac();
+      piano(69, c.currentTime + 0.02, 1.0, 0.45);
+    };
+
+    E('btnGuide').onclick = function() { E('guideModal').classList.add('open'); };
+    E('btnCloseGuide').onclick = function() { E('guideModal').classList.remove('open'); };
+    E('guideModal').onclick = function(ev) {
+      if (ev.target === E('guideModal')) E('guideModal').classList.remove('open');
+    };
+
+    if (E('btnClearHist')) {
+      E('btnClearHist').onclick = function() {
+        try { localStorage.removeItem(HIST_KEY); } catch (e) {}
+        renderHist();
+      };
+    }
+
+    E('maxp').oninput = function() { MAXP = +this.value; E('maxpV').textContent = MAXP; updateReplayUI(); };
+    E('bpm').oninput = function() { BPM = +this.value; E('bpmV').textContent = BPM; };
+    E('a4').oninput = function() { A4 = +this.value; E('a4V').textContent = A4; E('refA4Label').textContent = A4; };
+    E('vol').oninput = function() { VOL = this.value / 100; E('volV').textContent = this.value; if (MG) MG.gain.value = VOL; };
+    E('chkAuto').onchange = function() { E('chkAutoV').textContent = this.checked ? 'Açık' : 'Kapalı'; };
+
+    document.addEventListener('keydown', function(ev) {
+      if (E('stage2View').style.display !== 'none') return;
+      if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
+      if (ev.code === 'Space') { ev.preventDefault(); anaButon(); }
+      else if (ev.key === 'r' || ev.key === 'R') {
+        if (!E('btnHear').disabled) E('btnHear').click();
+      } else if (ev.key === 'n' || ev.key === 'N') {
+        sonrakiSoru(S.sessionActive && !S.paused);
+      }
+    });
+
+    window.addEventListener('resize', function() {
+      klavyeKur();
+      if (S.soru && S.soru.tur === 'solfej' && S.asama !== 5) porteCiz(S.soru.list);
+    });
+
+    modSec('sinav');
+    initStage2();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
