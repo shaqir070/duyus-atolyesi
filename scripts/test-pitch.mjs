@@ -128,6 +128,33 @@ console.log('\n[oktav hatası direnci]')
   )
 }
 
+console.log('\n[zayıf sinyal — iPhone mikrofon senaryosu]')
+{
+  // iPhone uzaktayken tipik tepe genlik 0.005-0.03 arası
+  const cases = [
+    { amp: 0.006, label: 'çok zayıf (0.006)' },
+    { amp: 0.012, label: 'zayıf (0.012)' },
+    { amp: 0.03, label: 'orta (0.03)' }
+  ]
+  for (const c of cases) {
+    const f = midiToFreq(57)
+    const buf = sine(f, 4096, SR, c.amp)
+    const r = detectPitch(buf, SR, { rmsGate: 0.002 })
+    const err = r.freq ? errCents(r.freq, f) : Infinity
+    ok(`${c.label} algılanıyor`, err <= 5, `hata ${isFinite(err) ? err.toFixed(1) : 'yok'}`)
+  }
+
+  const f = midiToFreq(64)
+  const quiet = sine(f, 4096, SR, 0.006)
+  const gained = new Float32Array(quiet.length)
+  for (let i = 0; i < quiet.length; i++) gained[i] = quiet[i] * 20
+  const r = detectPitch(gained, SR, { rmsGate: 0.002 })
+  ok('kazanç sonrası doğru perde', r.freq && errCents(r.freq, f) <= 5,
+    `${r.freq ? r.freq.toFixed(1) : 'yok'}`)
+  ok('kazanç perdeyi bozmuyor (ölçekten bağımsız)',
+    Math.abs(errCents(r.freq, f)) < 1, `${errCents(r.freq, f).toFixed(2)}c`)
+}
+
 console.log('\n[sessizlik]')
 {
   const r = detectPitch(new Float32Array(4096), SR)

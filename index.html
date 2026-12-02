@@ -509,7 +509,6 @@ kbd {
   margin: 10px 0 8px;
   border: 1px solid var(--line);
 }
-
 .vu-bar {
   height: 100%;
   width: 0%;
@@ -2942,6 +2941,20 @@ textarea:focus, select:focus {
 .mel-feedback.warn { border-color: var(--warn-border); background: var(--warn-soft); color: var(--warn); }
 .mel-feedback.bad { border-color: var(--bad-border); background: var(--bad-soft); color: var(--bad); }
 
+/* --- mikrofon giriş seviyesi --- */
+.mic-level-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mic-level { font-weight: 700; }
+
 /* sonuç */
 .res-score { font-size: 34px; font-weight: 800; letter-spacing: -0.04em; }
 
@@ -3357,6 +3370,10 @@ textarea:focus, select:focus {
       <button class="btn sm wide" id="micCalib" style="margin-top:6px" disabled
               data-tip="Odada sessizken 1,5 sn ölçüm yapar">Ortam gürültüsünü kalibre et</button>
       <div class="vu-wrap" title="Canlı giriş seviyesi"><div class="vu-bar" id="vuBar"></div></div>
+      <div class="mic-level-row">
+        <span class="c-mut">Giriş</span>
+        <span id="micLevel" class="mic-level">—</span>
+      </div>
       <div class="priv" id="micPriv">Sesin kaydedilmez ve sunucuya gönderilmez; yalnızca tarayıcı içinde anlık işlenir.</div>
     </div>
 
@@ -4221,17 +4238,82 @@ textarea:focus, select:focus {
   // Yeni motor (YIN + parabolik interpolasyon) varsa onu kullanır;
   // yoksa eski otokorelasyon yöntemine düşer.
   // ---------------------------------------------------------------
-  var NOISE_GATE = 0.008;
+  var NOISE_FLOOR_RAW = 0.002;   // ham (kazançsız) ortam tabanı
   var pitchTracker = null;
+
+  /* --- otomatik giriş kazancı ---
+     iPhone/Safari mikrofonu uzaktayken çok zayıf sinyal verir.
+     Ham sinyali sabit bir hedefe normalize ediyoruz; böylece eşik ve
+     algılama cihazdan bağımsız çalışır. Sinyal zaten güçlüyse kazanç 1'de kalır. */
+  var AGC_TARGET = 0.12;   // normalize edilmiş tepe RMS
+  var AGC_MAX = 24;        // en fazla 24× (≈ +27 dB)
+  var agc = { peak: 0, gain: 1, rawPeak: 0, rawRms: 0 };
+  var micOpenedAt = 0;
+  var lowLevelWarned = false;
+
+  function agcReset() {
+    agc.peak = 0;
+    agc.gain = 1;
+    agc.rawPeak = 0;
+    agc.rawRms = 0;
+    lowLevelWarned = false;
+    micOpenedAt = performance.now();
+  }
+
+  /**
+   * Tamponu yerinde ölçekler, uygulanan kazancı döndürür.
+   * Sıfır gecikmeli tepe takibi + yavaş sönüm.
+   */
+  function applyGain(buf) {
+    var n = buf.length;
+    var peak = 0;
+    var energy = 0;
+    for (var i = 0; i < n; i++) {
+      var v = buf[i];
+      var a = v < 0 ? -v : v;
+      if (a > peak) peak = a;
+      energy += v * v;
+    }
+    var rms = Math.sqrt(energy / n);
+    agc.rawRms = rms;
+
+    // Tepe: hemen yüksel, yavaşça düş (konuşma aralarında kazanç patlamasın)
+    if (peak > agc.peak) agc.peak = peak;
+    else agc.peak = Math.max(peak, agc.peak * 0.985);
+    if (agc.peak > agc.rawPeak) agc.rawPeak = agc.peak;
+
+    var desired = agc.peak > 1e-5 ? AGC_TARGET / agc.peak : AGC_MAX;
+    desired = Math.max(1, Math.min(AGC_MAX, desired));
+
+    // Kazanç değişimini yumuşat (ani zıplama tınıyı bozar)
+    agc.gain += (desired - agc.gain) * 0.25;
+
+    if (agc.gain > 1.01) {
+      for (var k = 0; k < n; k++) buf[k] *= agc.gain;
+    }
+    return agc.gain;
+  }
+
+  function rawDb() {
+    if (!agc.rawRms || agc.rawRms <= 0) return -Infinity;
+    return 20 * Math.log10(agc.rawRms);
+  }
 
   function pitchEngine() {
     return window.EverlPitch || null;
   }
 
+  /** Etkin sessizlik eşiği: ham ortam tabanı × kazanç (kazançla birlikte ölçeklenir) */
+  function effectiveGate() {
+    var g = Math.max(0.0015, NOISE_FLOOR_RAW * agc.gain * 3);
+    return Math.min(0.08, g);
+  }
+
   function detectPitch(buf, sr) {
     var eng = pitchEngine();
+    var gate = effectiveGate();
     if (eng && eng.detectPitch) {
-      return eng.detectPitch(buf, sr, { rmsGate: NOISE_GATE });
+      return eng.detectPitch(buf, sr, { rmsGate: gate });
     }
 
     // --- yedek: eski yöntem ---
@@ -4239,7 +4321,7 @@ textarea:focus, select:focus {
     var rms = 0;
     for (var i = 0; i < n; i++) rms += buf[i] * buf[i];
     rms = Math.sqrt(rms / n);
-    if (rms < NOISE_GATE) return { freq: 0, rms: rms, clarity: 0 };
+    if (rms < gate) return { freq: 0, rms: rms, clarity: 0 };
 
     var minLag = Math.floor(sr / 1100);
     var maxLag = Math.min(Math.floor(sr / 75), Math.floor(n / 2));
@@ -4284,36 +4366,35 @@ textarea:focus, select:focus {
     if (btn) { btn.disabled = true; btn.textContent = 'Ölçülüyor… (sessiz kal)'; }
     if (priv) priv.textContent = 'Ortam dinleniyor… sessiz kal, 1,5 saniye.';
 
+    // Ham seviyeyi örnekle (kazanç uygulanmamış)
     function sample() {
       if (!ANL) {
         calibrating = false;
         if (btn) { btn.disabled = false; btn.textContent = origText; }
         return;
       }
-      ANL.getFloatTimeDomainData(BUF);
-      var n = BUF.length;
-      var e = 0;
-      for (var i = 0; i < n; i++) e += BUF[i] * BUF[i];
-      samples.push(Math.sqrt(e / n));
+      if (agc.rawRms > 0) samples.push(agc.rawRms);
 
       if (performance.now() - started < 1500) {
         requestAnimationFrame(sample);
         return;
       }
 
-      // 95. yüzdelik gürültü seviyesi × 3 → yeni sessizlik kapısı
-      samples.sort(function(a, b) { return a - b; });
-      var p95 = samples[Math.min(samples.length - 1, Math.floor(samples.length * 0.95))];
-      var gate = Math.max(0.006, Math.min(0.08, p95 * 3));
-      NOISE_GATE = gate;
+      samples.sort(function (a, b) { return a - b; });
+      var p95 = samples.length
+        ? samples[Math.min(samples.length - 1, Math.floor(samples.length * 0.95))]
+        : 0.002;
+
+      // Ham ortam tabanı; etkin eşik kazançla birlikte ölçeklenir
+      NOISE_FLOOR_RAW = Math.max(0.0008, Math.min(0.02, p95));
       calibrating = false;
 
       if (btn) { btn.disabled = false; btn.textContent = 'Yeniden kalibre et'; }
       if (priv) {
         priv.innerHTML = 'Sesin kaydedilmez; yalnızca tarayıcı içinde işlenir. ' +
-          'Eşik: <b>' + gate.toFixed(4) + '</b> (ortam gürültüsü ' + p95.toFixed(4) + ').';
+          'Ortam tabanı: <b>' + NOISE_FLOOR_RAW.toFixed(4) + '</b>';
       }
-      showToast('Kalibrasyon tamam: eşik ' + gate.toFixed(4), 'ok');
+      showToast('Kalibrasyon tamam.', 'ok');
     }
 
     requestAnimationFrame(sample);
@@ -4321,7 +4402,12 @@ textarea:focus, select:focus {
 
   function mikAc() {
     return navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+      audio: {
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false,
+        channelCount: 1
+      }
     }).then(function(stream) {
       var c = ac();
       var src = c.createMediaStreamSource(stream);
@@ -4350,6 +4436,9 @@ textarea:focus, select:focus {
     MIC = null;
     ANL = null;
     pitchTracker = null;
+    agcReset();
+    var lvl = E('micLevel');
+    if (lvl) lvl.textContent = '—';
     E('micState').innerHTML = '<i class="dot"></i>kapalı';
     E('micBtn').textContent = 'Mikrofonu etkinleştir';
     E('micBtn').classList.remove('danger');
@@ -4364,15 +4453,43 @@ textarea:focus, select:focus {
   function startMicLoop() {
     if (RAF) cancelAnimationFrame(RAF);
     if (!pitchTracker) pitchTracker = newPitchTracker();
+    agcReset();
 
     function tick() {
       RAF = requestAnimationFrame(tick);
       if (!ANL || !AC) return;
       ANL.getFloatTimeDomainData(BUF);
 
+      // Otomatik kazanç: zayıf iPhone girişini normalize eder
+      applyGain(BUF);
+
       var res = detectPitch(BUF, AC.sampleRate);
       var vu = Math.min(100, Math.round(res.rms * 380));
       E('vuBar').style.width = vu + '%';
+
+      // Giriş seviyesi göstergesi (ham, kazançsız)
+      var lvl = E('micLevel');
+      if (lvl) {
+        var db = rawDb();
+        var txt;
+        if (db === -Infinity) txt = 'sessiz';
+        else txt = Math.round(db) + ' dB';
+        var cls = '';
+        if (db > -12) cls = 'c-bad';        // kırpma riski
+        else if (db > -45) cls = 'c-ok';     // iyi
+        else if (db > -60) cls = 'c-warn';   // zayıf
+        else cls = 'c-bad';
+        lvl.innerHTML = '<span class="' + cls + '">' + txt + '</span>' +
+          (agc.gain > 1.2 ? ' · <span class="c-mut">+' + (20 * Math.log10(agc.gain)).toFixed(0) + ' dB kazanç</span>' : '');
+      }
+
+      // Çok düşük seviye: 4 sn sonra bir kez uyar
+      if (!lowLevelWarned && micOpenedAt && performance.now() - micOpenedAt > 4000) {
+        if (agc.rawPeak < 0.0025) {
+          lowLevelWarned = true;
+          showToast('Mikrofon seviyesi çok düşük. Cihazı yaklaştır, kılıfı çıkar; iPhone’da Ayarlar → Safari → Mikrofon iznini kontrol et.', 'bad');
+        }
+      }
 
       if (MIC_LOCKED) {
         if (pitchTracker) pitchTracker.reset();
@@ -4380,7 +4497,6 @@ textarea:focus, select:focus {
         prevRms = res.rms;
         return;
       }
-
       // İzleyici: medyan yumuşatma + oktav sıçraması ayıklama
       var tracked = pitchTracker
         ? pitchTracker.push(res, A4)
@@ -4398,7 +4514,9 @@ textarea:focus, select:focus {
       if (S.asama === 2 && S.soru) {
         var now = performance.now();
         if (S.soru.tur === 'ritim') {
-          if (res.rms > 0.045 && (res.rms - prevRms) > 0.022 && (now - lastOnsetTime) > 130) {
+          // Ham seviye kullan: kazanç, vuruş tespitini bozmasın
+          var rawLevel = agc.rawRms;
+          if (rawLevel > 0.02 && (rawLevel - prevRms) > 0.012 && (now - lastOnsetTime) > 130) {
             lastOnsetTime = now;
             recordRhythmTap();
           }
@@ -4421,7 +4539,7 @@ textarea:focus, select:focus {
           clearKeySaid();
         }
       }
-      prevRms = res.rms;
+      prevRms = agc.rawRms;
     }
     tick();
   }
