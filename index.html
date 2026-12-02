@@ -2578,6 +2578,272 @@ textarea:focus, select:focus {
 
 .exam-notes li { margin-bottom: 3px; }
 
+/* --- mesleki işitme --- */
+.ear-modal {
+  max-width: 720px;
+}
+
+.ear-sub {
+  font-size: 11px;
+  color: var(--mut);
+  margin-top: 2px;
+  letter-spacing: 0.02em;
+}
+
+.ear-progress {
+  margin: 4px 0 16px;
+}
+
+.ear-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+
+.ear-meta #earScore { margin-left: auto; color: var(--ink-2); }
+
+.ear-ask {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+  margin: 6px 0 16px;
+  line-height: 1.35;
+}
+
+.ear-players {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.ear-play {
+  flex: 1;
+  max-width: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 10px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--blue-border);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.ear-play:hover:not(:disabled) {
+  background: var(--card);
+  border-color: var(--blue);
+  transform: translateY(-1px);
+  box-shadow: var(--sh-2);
+}
+
+.ear-play:disabled { opacity: 0.45; cursor: wait; }
+
+.ear-play.playing {
+  background: var(--accent-grad);
+  border-color: transparent;
+  color: #fff;
+}
+
+.ear-play.alt {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--ink-2);
+  max-width: 110px;
+}
+
+.ep-label { font-size: 17px; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.ep-icon { font-size: 11px; opacity: 0.8; }
+
+.ear-opts {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.ear-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.ear-opt:hover:not(:disabled) {
+  border-color: var(--blue-border);
+  background: var(--blue-soft);
+}
+
+.ear-opt.on {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.ear-opt.correct {
+  border-color: var(--ok-border);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.ear-opt.wrong {
+  border-color: var(--bad-border);
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.ear-opt .eo-idx {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--mut);
+}
+
+.ear-opt.correct .eo-idx { background: var(--ok); border-color: var(--ok); color: #fff; }
+.ear-opt.wrong .eo-idx { background: var(--bad); border-color: var(--bad); color: #fff; }
+.ear-opt.on .eo-idx { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.ear-result {
+  padding: 11px 13px;
+  border-radius: var(--r-sm);
+  font-size: 12.5px;
+  line-height: 1.6;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  margin-bottom: 12px;
+}
+
+.ear-result.ok { border-color: var(--ok-border); background: var(--ok-soft); color: var(--ok); }
+.ear-result.bad { border-color: var(--bad-border); background: var(--bad-soft); color: var(--bad); }
+
+.ear-result b { display: block; margin-bottom: 3px; }
+
+.ear-actions {
+  display: flex;
+  gap: 7px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line-2);
+  padding-top: 13px;
+}
+
+/* özet */
+.ear-sum-head {
+  text-align: center;
+  padding: 8px 0 18px;
+}
+
+.ear-sum-score {
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.ear-sum-score.ok { color: var(--ok); }
+.ear-sum-score.warn { color: var(--warn); }
+.ear-sum-score.bad { color: var(--bad); }
+
+.ear-sum-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mut);
+  margin-top: 6px;
+}
+
+.ear-skills {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0;
+}
+
+.ear-skill-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+}
+
+.ear-skill-name { width: 96px; flex: none; font-weight: 600; color: var(--ink-2); }
+
+.ear-skill-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--bg-2);
+  overflow: hidden;
+}
+
+.ear-skill-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--blue);
+  transition: width 0.4s ease;
+}
+
+.ear-skill-bar i.ok { background: var(--ok); }
+.ear-skill-bar i.warn { background: var(--warn); }
+.ear-skill-bar i.bad { background: var(--bad); }
+
+.ear-skill-val {
+  width: 42px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--mut);
+  font-size: 11px;
+}
+
+.ear-sum-feedback {
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.ear-last {
+  margin-top: 9px;
+  font-size: 11.5px;
+  color: var(--mut);
+  line-height: 1.6;
+}
+
+.ear-last b { color: var(--ink-2); }
+
 /* sonuç */
 .res-score { font-size: 34px; font-weight: 800; letter-spacing: -0.04em; }
 
@@ -2968,6 +3234,19 @@ textarea:focus, select:focus {
       <div class="exam-profile" id="examProfile" role="radiogroup" aria-label="Sınav profili"></div>
       <div class="exam-source" id="examSource"></div>
       <ul class="exam-notes" id="examNotes"></ul>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">
+        <span>Mesleki İşitme</span>
+        <span class="chip" id="earChip">tını</span>
+      </div>
+      <p class="hint">
+        Tını ayrıştırma ve ses karşılaştırma. DEÜ Müzik Teknolojisi 2. aşaması
+        bu beceriyi ölçer: parlaklık, bas, yankı, dinamik, distorsiyon, stereo, gürültü.
+      </p>
+      <button class="btn go wide" id="earStart">Mesleki işitme testi başlat</button>
+      <div class="ear-last" id="earLast"></div>
     </div>
 
     <div class="card">
@@ -3477,6 +3756,59 @@ textarea:focus, select:focus {
       <li>Oluşan <code>https://</code> linkini iPhone’da <b>Safari</b> ile aç, alt ortadaki <b>Paylaş</b> simgesine dokun ve <b>Ana Ekrana Ekle</b> seçeneğini seç.</li>
       <li>Ana ekrandan açtığında tam ekran uygulama olarak çalışır (seslerin duyulması için sessiz mod kapalı olmalıdır).</li>
     </ol>
+  </div>
+</div>
+
+<!-- Mesleki işitme testi -->
+<div class="modal-bg" id="earModal" role="dialog" aria-modal="true" aria-labelledby="earTitle">
+  <div class="modal ear-modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="earTitle">Mesleki işitme</h3>
+        <div class="ear-sub" id="earSub">tını ayrıştırma · ses karşılaştırma</div>
+      </div>
+      <button class="btn sm" id="earClose">Kapat &times;</button>
+    </div>
+
+    <div class="ear-progress">
+      <div class="prog"><i id="earBar"></i></div>
+      <div class="ear-meta">
+        <span id="earNo">Soru 1 / 14</span>
+        <span id="earSkill" class="chip">tını</span>
+        <span id="earScore">0 doğru</span>
+      </div>
+    </div>
+
+    <div id="earBody">
+      <div class="ear-ask" id="earAsk">Hangisi daha parlak?</div>
+
+      <div class="ear-players">
+        <button class="ear-play" id="earPlayA">
+          <span class="ep-label">A</span>
+          <span class="ep-icon" aria-hidden="true">&#9654;</span>
+        </button>
+        <button class="ear-play" id="earPlayB">
+          <span class="ep-label">B</span>
+          <span class="ep-icon" aria-hidden="true">&#9654;</span>
+        </button>
+        <button class="ear-play alt" id="earPlayBoth">
+          <span class="ep-label">A · B</span>
+          <span class="ep-icon" aria-hidden="true">&#8635;</span>
+        </button>
+      </div>
+
+      <div class="ear-opts" id="earOpts"></div>
+
+      <div class="ear-result" id="earResult" hidden></div>
+
+      <div class="ear-actions">
+        <button class="btn sm" id="earPrev">&larr; Önceki</button>
+        <button class="btn sm go" id="earNext">Sonraki &rarr;</button>
+        <button class="btn sm" id="earFinish" style="display:none">Testi bitir</button>
+      </div>
+    </div>
+
+    <div id="earSummary" hidden></div>
   </div>
 </div>
 
@@ -6188,6 +6520,7 @@ textarea:focus, select:focus {
     modSec('sinav');
     initStage2();
     initUX();
+    initEarTraining();
   }
 
   /* ========================================================
@@ -6662,6 +6995,324 @@ textarea:focus, select:focus {
 
       if (ev.key === 't' || ev.key === 'T') { toggleTheme(); return; }
     });
+  }
+
+  /* ========================================================
+     MESLEKİ İŞİTME (tını ayrıştırma / ses karşılaştırma)
+     ======================================================== */
+
+  var ear = {
+    questions: [],
+    answers: {},
+    idx: 0,
+    done: false,
+    result: null,
+    bus: null,
+    playing: false
+  };
+
+  function earBus() {
+    var c = ac();
+    if (!ear.bus) {
+      ear.bus = c.createGain();
+      ear.bus.gain.value = 0.9;
+      ear.bus.connect(c.destination);
+    }
+    return ear.bus;
+  }
+
+  function earBlueprint() {
+    // DEÜ profili seçiliyse DEÜ planı, değilse genel antrenman
+    return EXAM_ID === 'deu' ? 'deu' : 'general';
+  }
+
+  function startEarTest() {
+    var eng = window.EverlTimbre;
+    if (!eng) {
+      showToast('Mesleki işitme motoru yüklenmedi.', 'bad');
+      return;
+    }
+    ear.questions = eng.buildTest({ blueprint: earBlueprint(), level: 2 });
+    ear.answers = {};
+    ear.idx = 0;
+    ear.done = false;
+    ear.result = null;
+    E('earModal').classList.add('open');
+    E('earBody').hidden = false;
+    E('earSummary').hidden = true;
+    E('earSummary').innerHTML = '';
+    renderEarQuestion();
+  }
+
+  function closeEarModal() {
+    E('earModal').classList.remove('open');
+  }
+
+  function earSkillLabel(skill) {
+    var eng = window.EverlTimbre;
+    if (eng && eng.SKILLS && eng.SKILLS[skill]) return eng.SKILLS[skill].label;
+    return skill;
+  }
+
+  function renderEarQuestion() {
+    var q = ear.questions[ear.idx];
+    if (!q) return;
+
+    var total = ear.questions.length;
+    E('earNo').textContent = 'Soru ' + (ear.idx + 1) + ' / ' + total;
+    E('earBar').style.width = ((ear.idx) / total * 100) + '%';
+    E('earSkill').textContent = earSkillLabel(q.skill);
+
+    var answered = ear.answers[ear.idx] !== undefined;
+    var correctCount = 0;
+    for (var k in ear.answers) {
+      if (ear.answers[k] === ear.questions[k].correct) correctCount++;
+    }
+    E('earScore').textContent = correctCount + ' doğru';
+
+    E('earAsk').textContent = q.ask;
+
+    // Seçenekler
+    var opts = '';
+    for (var i = 0; i < q.options.length; i++) {
+      var cls = 'ear-opt';
+      if (answered) {
+        if (i === q.correct) cls += ' correct';
+        else if (i === ear.answers[ear.idx]) cls += ' wrong';
+      }
+      // Seçenek metni "A daha parlak" gibi başlıyorsa rozetle tekrarlanmasın
+      var label = q.options[i];
+      if (/^[AB]\s/.test(label) && i < 2) label = label.slice(2);
+
+      opts += '<button class="' + cls + '" data-opt="' + i + '"' + (answered ? ' disabled' : '') + '>' +
+        '<span class="eo-idx">' + String.fromCharCode(65 + i) + '</span>' +
+        '<span>' + escapeHtml(label) + '</span>' +
+        '</button>';
+    }
+    E('earOpts').innerHTML = opts;
+
+    E('earOpts').querySelectorAll('.ear-opt').forEach(function(btn) {
+      btn.onclick = function() {
+        if (ear.answers[ear.idx] !== undefined) return;
+        var choice = +btn.getAttribute('data-opt');
+        ear.answers[ear.idx] = choice;
+        renderEarQuestion();
+      };
+    });
+
+    // Sonuç kutusu
+    var res = E('earResult');
+    if (answered) {
+      var ok = ear.answers[ear.idx] === q.correct;
+      res.hidden = false;
+      res.className = 'ear-result ' + (ok ? 'ok' : 'bad');
+      res.innerHTML = '<b>' + (ok ? 'Doğru' : 'Yanlış') + '</b>' + escapeHtml(q.explain);
+    } else {
+      res.hidden = true;
+      res.className = 'ear-result';
+      res.innerHTML = '';
+    }
+
+    // Gezinme
+    E('earPrev').disabled = ear.idx === 0;
+    var isLast = ear.idx === ear.questions.length - 1;
+    E('earNext').style.display = isLast ? 'none' : 'inline-flex';
+    E('earFinish').style.display = isLast ? 'inline-flex' : 'none';
+
+    // Çalma düğmeleri: ayırma tipinde A/B yerine tek örnek
+    var isSep = q.type === 'separation';
+    E('earPlayA').style.display = isSep ? 'none' : 'flex';
+    E('earPlayB').style.display = isSep ? 'none' : 'flex';
+    E('earPlayBoth').style.display = isSep ? 'flex' : 'none';
+    E('earPlayBoth').querySelector('.ep-label').textContent = isSep ? 'Dinle' : 'A · B';
+    E('earPlayBoth').querySelector('.ep-icon').innerHTML = isSep ? '&#9654;' : '&#8635;';
+  }
+
+  function playEar(which) {
+    var q = ear.questions[ear.idx];
+    var R = window.EverlTimbreRender;
+    if (!q || !R) return;
+    if (ear.playing) return;
+
+    ear.playing = true;
+    try {
+      var c = ac();
+      if (c.state === 'suspended') c.resume().catch(function() {});
+      R.playExample(c, q.spec, which === 'B' ? 'B' : 'A', earBus());
+
+      var btn = which === 'A' ? E('earPlayA') : E('earPlayB');
+      if (btn) {
+        btn.classList.add('playing');
+        btn.disabled = true;
+      }
+
+      var ms = (q.spec.duration + 0.7) * 1000;
+      setTimeout(function() {
+        ear.playing = false;
+        if (btn) {
+          btn.classList.remove('playing');
+          btn.disabled = false;
+        }
+      }, ms);
+    } catch (err) {
+      ear.playing = false;
+      showToast('Ses çalınamadı.', 'bad');
+    }
+  }
+
+  function playEarBoth() {
+    var q = ear.questions[ear.idx];
+    var R = window.EverlTimbreRender;
+    if (!q || !R) return;
+
+    try {
+      var c = ac();
+      if (c.state === 'suspended') c.resume().catch(function() {});
+      var bus = earBus();
+
+      if (q.type === 'separation') {
+        // Tek örnek: ses sayısını dinle
+        R.playExample(c, q.spec, 'A', bus);
+      } else {
+        // A, kısa ara, B
+        var durA = R.playExample(c, q.spec, 'A', bus);
+        setTimeout(function() {
+          try { R.playExample(ac(), q.spec, 'B', earBus()); } catch (e) {}
+        }, (durA + 0.4) * 1000);
+      }
+    } catch (err) {
+      showToast('Ses çalınamadı.', 'bad');
+    }
+  }
+
+  function finishEarTest() {
+    var eng = window.EverlTimbre;
+    if (!eng) return;
+    ear.done = true;
+    ear.result = eng.scoreTest(ear.questions, ear.answers);
+
+    E('earBody').hidden = true;
+    var sum = E('earSummary');
+    sum.hidden = false;
+
+    var r = ear.result;
+    var cls = r.score >= 80 ? 'ok' : (r.score >= 50 ? 'warn' : 'bad');
+
+    var html = '<div class="ear-sum-head">' +
+      '<div class="ear-sum-score ' + cls + '">' + r.score + '</div>' +
+      '<div class="ear-sum-label">' + r.correct + ' / ' + r.total + ' doğru · 100 üzerinden</div>' +
+      '</div>';
+
+    // Beceri kırılımı
+    html += '<div class="ear-skills">';
+    var skills = Object.keys(r.bySkill);
+    for (var i = 0; i < skills.length; i++) {
+      var s = r.bySkill[skills[i]];
+      var pct = s.total ? Math.round((s.correct / s.total) * 100) : 0;
+      var bc = pct >= 80 ? 'ok' : (pct >= 50 ? 'warn' : 'bad');
+      html += '<div class="ear-skill-row">' +
+        '<span class="ear-skill-name">' + escapeHtml(earSkillLabel(skills[i])) + '</span>' +
+        '<span class="ear-skill-bar"><i class="' + bc + '" style="width:' + pct + '%"></i></span>' +
+        '<span class="ear-skill-val">' + pct + '%</span>' +
+        '</div>';
+    }
+    html += '</div>';
+
+    var fb = eng.feedback(r);
+    html += '<div class="ear-sum-feedback">' + escapeHtml(fb) + '</div>';
+
+    html += '<div class="ear-actions" style="margin-top:14px">' +
+      '<button class="btn sm" id="earRestart">Yeniden</button>' +
+      '<button class="btn sm go" id="earDone">Tamam</button>' +
+      '</div>';
+
+    sum.innerHTML = html;
+
+    var restart = E('earRestart');
+    if (restart) restart.onclick = startEarTest;
+    var done = E('earDone');
+    if (done) done.onclick = closeEarModal;
+
+    // Sonucu kalıcı hafızaya ve yerel özete yaz
+    saveEarResult(r);
+  }
+
+  function saveEarResult(r) {
+    var when = new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    try {
+      var key = 'duyus_ear_v1';
+      var list = JSON.parse(localStorage.getItem(key) || '[]');
+      list.unshift({ date: when, score: r.score, correct: r.correct, total: r.total });
+      localStorage.setItem(key, JSON.stringify(list.slice(0, 8)));
+    } catch (e) {}
+
+    renderEarLast();
+
+    if (memoryReady && window.everl) {
+      window.everl.remember('Mesleki işitme testi: ' + r.correct + '/' + r.total + ' (%' + r.score + ')', {
+        kind: 'ear',
+        meta: { score: r.score, bySkill: r.bySkill }
+      }).catch(function() {});
+      var eng = window.EverlTimbre;
+      var weak = eng && eng.weakSkills ? eng.weakSkills(r) : [];
+      for (var i = 0; i < weak.length; i++) {
+        window.everl.noteConcept('zayif:' + weak[i].skill, { example: '%' + weak[i].pct }).catch(function() {});
+      }
+    }
+  }
+
+  function renderEarLast() {
+    var box = E('earLast');
+    if (!box) return;
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem('duyus_ear_v1') || '[]'); } catch (e) {}
+    if (!list.length) {
+      box.innerHTML = 'Henüz test yapılmadı.';
+      return;
+    }
+    var best = list.reduce(function(a, b) { return Math.max(a, b.score); }, 0);
+    box.innerHTML = 'Son: <b>' + list[0].score + '</b> · En iyi: <b>' + best + '</b> · ' + list.length + ' test';
+  }
+
+  function initEarTraining() {
+    var start = E('earStart');
+    if (start) start.onclick = startEarTest;
+
+    var close = E('earClose');
+    if (close) close.onclick = closeEarModal;
+
+    var prev = E('earPrev');
+    if (prev) {
+      prev.onclick = function() {
+        if (ear.idx > 0) { ear.idx--; renderEarQuestion(); }
+      };
+    }
+
+    var next = E('earNext');
+    if (next) {
+      next.onclick = function() {
+        if (ear.idx < ear.questions.length - 1) { ear.idx++; renderEarQuestion(); }
+      };
+    }
+
+    var fin = E('earFinish');
+    if (fin) fin.onclick = finishEarTest;
+
+    var pa = E('earPlayA');
+    if (pa) pa.onclick = function() { playEar('A'); };
+    var pb = E('earPlayB');
+    if (pb) pb.onclick = function() { playEar('B'); };
+    var pboth = E('earPlayBoth');
+    if (pboth) pboth.onclick = playEarBoth;
+
+    var modal = E('earModal');
+    if (modal) {
+      modal.addEventListener('click', function(ev) {
+        if (ev.target === modal) closeEarModal();
+      });
+    }
+
+    renderEarLast();
   }
 
   /* ========================================================

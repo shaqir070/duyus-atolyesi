@@ -85,8 +85,7 @@ EverlRhythm.scorePerformance(p, taps, { bpm: 72, toleranceMs: 130 })
 // → { ratio, hits, extras, offsetMs, absDevMs, perMeasure[], details[] }
 ```
 
-- **Ölçü başına puanlama** (YTÜ resmî kuralı): bir ölçüyü doğru yapmak kısmi puan kazandırır.
-- **Global kayma düzeltmesi**: kullanıcının sistematik tepki gecikmesini tahmin edip
+- **Ölçü başına puanlama** (YTÜ resmî kuralı): bir ölçüyü doğru yapmak kısmi puan kazandırır.- **Global kayma düzeltmesi**: kullanıcının sistematik tepki gecikmesini tahmin edip
   telafi eder (aksi halde herkes "geç" görünürdü).
 - **Fazla vuruş cezası** ve **senkron bozulması** tespiti.
 - Aksak usuller gerçek gruplamayla gösterilir: 5/8 (2+3), 7/8 (2+2+3), 9/8 (2+2+2+3).
@@ -106,6 +105,38 @@ soru dağılımını ve toplam puanı buradan alır.
 
 Önemli bulgu: ritim ölçü sayısı üniversiteye göre değişiyor. YTÜ 2 ölçü,
 MGÜ ve İTÜ 4 ölçü sorar. DEÜ 1. aşamada ritim hiç sormaz — tını ayrıştırma ölçer.
+
+## Mesleki işitme (`everl/audio/timbre.js`)
+
+DEÜ Müzik Teknolojisi 2. aşamasının ölçtüğü beceri: kayıtlı örneklerden
+**tını ayrıştırma ve ses karşılaştırma**. Uygulama bunu harici ses dosyası
+kullanmadan, sentezle üretilen A/B çiftleriyle ölçer.
+
+| Soru tipi | Beceri | Ne ölçülür |
+| --- | --- | --- |
+| Parlaklık | tını | Yüksek frekans içeriği (filtre kesimi) |
+| Bas | denge | 120 Hz altı enerji |
+| Yankı | uzam | Kuru/yansıma oranı, kuyruk uzunluğu |
+| Dinamik | dinamik | Kompresyon oranı (aralık genişliği) |
+| Distorsiyon | çözünürlük | Dalga formu kırpılması |
+| Stereo | genişlik | Kanallar arası fark |
+| Gürültü | çözünürlük | Sinyal-gürültü oranı |
+| Ayrıştırma | ayrıştırma | Aynı anda kaç tını var (2–4) |
+| Maskeleme | ayrıştırma | Rakip sesin hedefi örtmesi |
+
+- 3 zorluk seviyesi: fark büyüklüğü kademeli (kolay belirgin, zor ince).
+- Her soru tek bir değişken içerir; A ve B aynı temel sinyalden türetilir.
+- Sonuçta **beceri bazlı kırılım** (hangi alanda zayıf) ve çalışma önerisi.
+- Zayıf alanlar kalıcı hafızaya kavram olarak yazılır.
+
+```js
+const test = EverlTimbre.buildTest({ blueprint: 'deu', level: 2 })
+EverlTimbre.scoreTest(test, answers)   // → { score, bySkill, details }
+EverlTimbre.weakSkills(result)         // → [{ skill, pct }]
+```
+
+Ses üretimi `everl/audio/timbre-render.js` içinde; soru tanımları saf nesne
+olduğu için Node'da test edilebilir (30 test).
 
 ## Teknoloji
 
